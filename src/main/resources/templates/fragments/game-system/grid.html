@@ -3,7 +3,7 @@
     Displays a grid of game system cards.
 -------------------------------------------->
 
-<div th:fragment="gameSystemGrid(systems)">
+<div th:fragment="gameSystemGrid(systems, gameSystemImages)">
 
     <!-- Empty State -->
     <div th:if="${#lists.isEmpty(systems)}"
@@ -26,7 +26,11 @@
         <th:block th:each="system : ${systems}">
 
             <th:block th:replace=
-                "~{fragments/game-system/card :: gameSystemCard(system=${system})}">
+                "~{fragments/game-system/card
+                :: gameSystemCard(
+                        system=${system},
+                        systemImage=${gameSystemImages[system.gameSystemId]}
+                )}">
             </th:block>
 
         </th:block>

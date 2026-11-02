@@ -17,7 +17,7 @@ import jakarta.persistence.Table;
 
 
 /**
- * Represents a registered user account within the TTRPG Manager.
+ * Represents a registered user account within the RPGM Workbench.
  *
  * <p>Users are stored in the {@code users} database table and are assigned
  * an application role that determines the features and operations available

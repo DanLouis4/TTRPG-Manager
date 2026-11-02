@@ -164,7 +164,8 @@
     <div class="container pb-5">
 
         <div th:replace=
-            "~{fragments/game-system/grid :: gameSystemGrid(${gameSystems})}">
+            "~{fragments/game-system/grid
+            :: gameSystemGrid(${gameSystems}, ${gameSystemImages})}">
         </div>
 
     </div>

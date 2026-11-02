@@ -29,6 +29,14 @@ public class GameSystemForm {
 
     private String systemOverview;
 
+    private String imageAssetId;
+    
+    private String imagePublicId;
+    
+    private String imageUrl;
+
+    private boolean imageRemoved = false;
+
     private boolean isPublic = true;
 
     private boolean cloneable = false;
@@ -145,6 +153,78 @@ public class GameSystemForm {
      */
     public void setSystemOverview(String systemOverview) {
         this.systemOverview = systemOverview;
+    }
+
+    /**
+     * Returns the image asset ID of the game system.
+     *
+     * @return the image asset ID
+     */
+    public String getImageAssetId() {
+        return imageAssetId;
+    }
+
+    /**
+     * Sets the image asset ID of the game system.
+     *
+     * @param imageAssetId the image asset ID
+     */
+    public void setImageAssetId(String imageAssetId) {
+        this.imageAssetId = imageAssetId;
+    }
+
+    /**
+     * Returns the image public ID of the game system.
+     *
+     * @return the image public ID
+     */
+    public String getImagePublicId() {
+        return imagePublicId;
+    }
+
+    /**
+     * Sets the image public ID of the game system.
+     *
+     * @param imagePublicId the image public ID
+     */
+    public void setImagePublicId(String imagePublicId) {
+        this.imagePublicId = imagePublicId;
+    }
+
+    /**
+     * Returns the image URL of the game system.
+     *
+     * @return the image URL
+     */
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    /**
+     * Sets the image URL of the game system.
+     *
+     * @param imageUrl the image URL
+     */
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+    
+    /**
+     * Indicates whether the image has been removed.
+     *
+     * @return true if the image has been removed, false otherwise
+     */
+    public boolean isImageRemoved() {
+        return imageRemoved;
+    }
+
+    /**
+     * Sets whether the image has been removed.
+     *
+     * @param imageRemoved true if the image has been removed, false otherwise
+     */
+    public void setImageRemoved(boolean imageRemoved) {
+        this.imageRemoved = imageRemoved;
     }
 
     /**

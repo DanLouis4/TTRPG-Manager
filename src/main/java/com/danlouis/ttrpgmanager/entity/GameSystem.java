@@ -18,12 +18,14 @@ import jakarta.persistence.Table;
 
 /**
  * Represents a tabletop roleplaying game system managed within the
- * TTRPG Manager application.
+ * RPGM Workbench application.
  *
- * A game system defines the core mechanics used by campaigns and characters,
+ * <p>A game system defines the core mechanics used by campaigns and characters,
  * including its terminology, configurable options, and statistical
  * definitions. Each game system is owned by one user with appropriate
- * Game Designer permissions.
+ * Game Designer permissions.</p>
+ * 
+ * @author Dan Louis
  */
 @Entity
 @Table(name = "game_systems")

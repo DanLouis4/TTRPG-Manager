@@ -43,14 +43,26 @@
 
         </a>
 
-
         <!-- ===================================================== -->
         <!-- Game System Banner                                    -->
         <!-- ===================================================== -->
 
         <section class="rpgm-profile-banner">
 
-            <div class="rpgm-profile-banner-placeholder">
+            <!-- Game System Image -->
+            <img th:if="${gameSystemImage != null}"
+                class="rpgm-profile-banner-image"
+                th:src="${#strings.replace(
+                            gameSystemImage.imageUrl,
+                            '/upload/',
+                            '/upload/c_crop,g_custom/c_limit,w_1600/'
+                        )}"
+                th:alt="${gameSystem.name + ' banner'}">
+
+
+            <!-- No Image Placeholder -->
+            <div th:if="${gameSystemImage == null}"
+                class="rpgm-profile-banner-placeholder">
 
                 <i class="bi bi-image"></i>
 
@@ -60,7 +72,7 @@
 
             </div>
 
-        </section>
+</section>
 
 
         <!-- ===================================================== -->

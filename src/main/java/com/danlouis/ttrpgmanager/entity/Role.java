@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
 
 /**
  * Represents an application role used to define user permissions
- * within the TTRPG Manager.
+ * within the RPGM Workbench.
  *
  * <p>Roles are stored in the {@code roles} database table and include
  * values such as PLAYER, GAME_MASTER, GAME_DESIGNER, and ADMINISTRATOR.</p>

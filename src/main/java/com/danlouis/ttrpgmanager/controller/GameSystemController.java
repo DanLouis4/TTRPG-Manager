@@ -2,6 +2,7 @@ package com.danlouis.ttrpgmanager.controller;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,12 +22,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.danlouis.ttrpgmanager.entity.GameSystem;
+import com.danlouis.ttrpgmanager.entity.Image;
 import com.danlouis.ttrpgmanager.entity.OptionGroup;
 import com.danlouis.ttrpgmanager.entity.OptionValue;
 import com.danlouis.ttrpgmanager.entity.StatDefinition;
 import com.danlouis.ttrpgmanager.entity.SystemTerm;
 import com.danlouis.ttrpgmanager.form.GameSystemForm;
 import com.danlouis.ttrpgmanager.service.GameSystemService;
+import com.danlouis.ttrpgmanager.service.ImageService;
 import com.danlouis.ttrpgmanager.service.OptionGroupService;
 import com.danlouis.ttrpgmanager.service.OptionValueService;
 import com.danlouis.ttrpgmanager.service.StatDefinitionService;
@@ -56,6 +59,7 @@ public class GameSystemController {
     private final GameSystemService gameSystemService;
     private final SystemTermService systemTermService;
     private final StatDefinitionService statDefinitionService;
+    private final ImageService imageService;
 
     private final OptionGroupService optionGroupService;
     private final OptionValueService optionValueService;
@@ -65,16 +69,23 @@ public class GameSystemController {
      *
      * @param gameSystemService service used to manage game systems
      * @param systemTermService service used to manage system terms
+     * @param optionGroupService service used to manage option groups
+     * @param optionValueService service used to manage option values
+     * @param statDefinitionService service used to manage stat definitions
+     * @param imageService service used to manage images
+     * 
      */
     public GameSystemController(GameSystemService gameSystemService, SystemTermService systemTermService,
                                 OptionGroupService optionGroupService, OptionValueService optionValueService,
-                                StatDefinitionService statDefinitionService) {
+                                StatDefinitionService statDefinitionService,
+                                ImageService imageService) {
                                     
         this.gameSystemService = gameSystemService;
         this.systemTermService = systemTermService;
         this.optionGroupService = optionGroupService;
         this.optionValueService = optionValueService;
         this.statDefinitionService = statDefinitionService;
+        this.imageService = imageService;
     }
 
     // -------------------- Game System Browsing and Retrieval -------------------- //
@@ -87,17 +98,41 @@ public class GameSystemController {
      * @return the Game Systems index template
      */
     @GetMapping
-    public String showGameSystems(@RequestParam(required = false) String status, Model model) {
+    public String showGameSystems(
+            @RequestParam(required = false) String status,
+            Model model) {
 
-        model.addAttribute("gameSystems", gameSystemService.getPublicGameSystems());
+        List<GameSystem> gameSystems =
+                gameSystemService.getPublicGameSystems();
+
+        Map<Long, Image> gameSystemImages =
+                new HashMap<>();
+
+        for (GameSystem gameSystem : gameSystems) {
+
+            imageService
+                    .getGameSystemImage(gameSystem.getGameSystemId())
+                    .ifPresent(image ->
+                            gameSystemImages.put(
+                                    gameSystem.getGameSystemId(),
+                                    image));
+        }
+
+        model.addAttribute("gameSystems", gameSystems);
+
+        model.addAttribute("gameSystemImages", gameSystemImages);
 
         if ("unavailable".equals(status)) {
-            model.addAttribute("message", "Game System Unavailable.");
+            model.addAttribute(
+                    "message",
+                    "Game System Unavailable.");
+
         } else if ("unauthorized".equals(status)) {
-            model.addAttribute("message", "You are not authorized to modify this Game System.");
+            model.addAttribute(
+                    "message",
+                    "You are not authorized to modify this Game System.");
         }
         
-
         return "systems/index";
     }
 
@@ -136,6 +171,11 @@ public class GameSystemController {
             }
 
             model.addAttribute("gameSystem", gameSystem);
+
+            model.addAttribute(
+                    "gameSystemImage",
+                    imageService.getGameSystemImage(gameSystemId)
+                            .orElse(null));
 
             // Retrieve system terms for the game system
             List<SystemTerm> systemTerms = systemTermService.getSystemTermsForProfile(gameSystem);
@@ -309,8 +349,10 @@ public class GameSystemController {
 
         try {
 
+            String username = requireAuthenticatedUsername(authentication);
+
             GameSystem gameSystem = gameSystemService.createGameSystem(
-                    requireAuthenticatedUsername(authentication),
+                    username,
                     gameSystemForm.getName(),
                     gameSystemForm.getGenre(),
                     gameSystemForm.getRulesetFamily(),
@@ -319,6 +361,16 @@ public class GameSystemController {
                     gameSystemForm.getSystemOverview(),
                     gameSystemForm.getIsPublic(),
                     gameSystemForm.getCloneable());
+
+            if (hasImageData(gameSystemForm)) {
+
+                imageService.saveGameSystemImage(
+                        gameSystem.getGameSystemId(),
+                        username,
+                        gameSystemForm.getImageAssetId(),
+                        gameSystemForm.getImagePublicId(),
+                        gameSystemForm.getImageUrl());
+            }
 
             String safeReturnUrl = isValidReturnUrl(returnUrl) ? returnUrl : "/systems";
 
@@ -388,6 +440,16 @@ public class GameSystemController {
 
             gameSystemForm.setCloneable(gameSystem.isCloneable());
 
+            imageService.getGameSystemImage(gameSystemId).ifPresent(image -> {
+
+                        gameSystemForm.setImageAssetId(image.getCloudinaryAssetId());
+
+                        gameSystemForm.setImagePublicId(image.getCloudinaryPublicId());
+
+                        gameSystemForm.setImageUrl(image.getImageUrl());
+                    });
+
+
             model.addAttribute("gameSystemForm", gameSystemForm);
 
             model.addAttribute("gameSystemId", gameSystemId);
@@ -437,9 +499,11 @@ public class GameSystemController {
 
         try {
 
+            String username = requireAuthenticatedUsername(authentication);
+
             gameSystemService.updateGameSystem(
                     gameSystemId,
-                    requireAuthenticatedUsername(authentication),
+                    username,
                     gameSystemForm.getName(),
                     gameSystemForm.getGenre(),
                     gameSystemForm.getRulesetFamily(),
@@ -450,6 +514,20 @@ public class GameSystemController {
                     gameSystemForm.getCloneable()
                 );
 
+            if (gameSystemForm.isImageRemoved()) {
+
+                imageService.deleteGameSystemImage(gameSystemId, username);
+
+            } else if (hasImageData(gameSystemForm)) {
+
+                imageService.saveGameSystemImage(
+                        gameSystemId,
+                        username,
+                        gameSystemForm.getImageAssetId(),
+                        gameSystemForm.getImagePublicId(),
+                        gameSystemForm.getImageUrl());
+            }
+
             String safeReturnUrl = isValidReturnUrl(returnUrl) ? returnUrl : "/systems/" + gameSystemId;
 
             return "redirect:" + safeReturnUrl;
@@ -458,7 +536,7 @@ public class GameSystemController {
 
             return UNAUTHORIZED_REDIRECT;
 
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException exception) {
 
             bindingResult.reject("gameSystem", exception.getMessage());
 
@@ -536,11 +614,15 @@ public class GameSystemController {
 
         try {
 
+            String username = requireAuthenticatedUsername(authentication);
+
             GameSystem clonedSystem =
                     gameSystemService.cloneGameSystem(
                             gameSystemId,
-                            requireAuthenticatedUsername(authentication),
+                            username,
                             cloneName);
+
+            imageService.cloneGameSystemImage(gameSystemId, clonedSystem.getGameSystemId(), username);
 
             GameSystem sourceSystem = gameSystemService.getGameSystemById(gameSystemId);
 
@@ -652,6 +734,23 @@ public class GameSystemController {
         } catch (IllegalArgumentException exception) {
             return "/systems";
         }
+    }
+
+    /**
+     * Determines whether the submitted Game System form contains complete
+     * Cloudinary image metadata.
+     *
+     * @param gameSystemForm submitted Game System form
+     * @return true when all required image values are present
+     */
+    private boolean hasImageData(GameSystemForm gameSystemForm) {
+
+        return gameSystemForm.getImageAssetId() != null
+                && !gameSystemForm.getImageAssetId().isBlank()
+                && gameSystemForm.getImagePublicId() != null
+                && !gameSystemForm.getImagePublicId().isBlank()
+                && gameSystemForm.getImageUrl() != null
+                && !gameSystemForm.getImageUrl().isBlank();
     }
 
     /**

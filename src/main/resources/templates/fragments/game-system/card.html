@@ -1,4 +1,4 @@
-<article th:fragment="gameSystemCard(system)"
+<article th:fragment="gameSystemCard(system, systemImage)"
          class="rpgm-game-systems-card"
          th:classappend="${#authentication != null
                          and #authentication.name == system.owner.username}
@@ -8,7 +8,20 @@
         <!-- Card Image / Banner -->
         <div class="rpgm-game-systems-card-image">
 
-            <i class="text-align-center bi bi-image"></i>
+            <!-- Game System Image -->
+            <img th:if="${systemImage != null}"
+                th:src="${#strings.replace(
+                            systemImage.imageUrl,
+                            '/upload/',
+                            '/upload/c_crop,g_custom/c_limit,w_800/'
+                        )}"
+                th:alt="${system.name + ' banner'}">
+
+
+            <!-- No Image Placeholder -->
+            <i th:if="${systemImage == null}"
+            class="text-align-center bi bi-image">
+            </i>
 
         </div>
 
