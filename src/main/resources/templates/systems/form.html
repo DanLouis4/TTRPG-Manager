@@ -18,6 +18,8 @@
         <link rel="stylesheet"
               th:href="@{/css/custom-game-systems.css}">
 
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
     </th:block></head>
 
 <body>
@@ -57,7 +59,7 @@
         <!-- Game System Form                                          -->
         <!-- ========================================================= -->
 
-        <div class="card">
+        <div class="card rpgm-system-form-card">
 
             <div class="card-header">
 
@@ -291,7 +293,7 @@
 
                         <div class="rpgm-image-upload-panel"
                                 data-rpgm-image-upload
-                                data-crop-aspect-ratio="5"
+                                data-crop-aspect-ratio="2.5"
                                 th:attr="data-config-url=@{/api/images/config},
                                         data-signature-url=@{/api/images/signature}">
 
@@ -320,12 +322,12 @@
 
                             </div>
 
-                            <div class="mt-3 d-flex gap-2">
+                            <div class="mt-3 d-flex flex-wrap gap-2">
 
                                 <button type="button"
                                         id="uploadGameSystemImage"
                                         data-image-upload-button
-                                        class="btn btn-outline-primary">
+                                        class="btn rpgm-btn-content-configure">
 
                                     <i class="bi bi-upload"></i>
                                     Upload Image
@@ -335,7 +337,7 @@
                                 <button type="button"
                                         id="removeGameSystemImage"
                                         data-image-remove-button
-                                        class="btn btn-outline-danger"
+                                        class="btn rpgm-btn-image-remove"
                                         th:classappend="${gameSystemForm.imageUrl == null
                                                 or #strings.isEmpty(gameSystemForm.imageUrl)}
                                                 ? ' d-none' : ''">
@@ -432,12 +434,12 @@
                     <div class="d-flex justify-content-end gap-2">
 
                         <a th:href="${returnUrl}"
-                           class="btn btn-outline-secondary">
+                           class="btn rpgm-form-cancel">
                             Cancel
                         </a>
 
                         <button type="submit"
-                                class="btn btn-primary">
+                                class="btn rpgm-btn-confirm-clone">
 
                             <i class="bi"
                                th:classappend="${formMode == 'edit'
@@ -464,6 +466,104 @@
         </div>
 
     </div>
+
+
+    <!-- ========================================================= -->
+    <!-- RPGM Image Uploader: preview locally; upload on confirmation -->
+    <!-- ========================================================= -->
+    <dialog id="gameSystemUploadDialog"
+            class="rpgm-clone-dialog rpgm-upload-dialog"
+            aria-labelledby="gameSystemUploadDialogTitle">
+
+        <div class="rpgm-clone-dialog-header">
+            <div>
+                <p class="rpgm-clone-dialog-eyebrow">Game System Image</p>
+                <h2 id="gameSystemUploadDialogTitle">Upload Hero Image</h2>
+            </div>
+            <button type="button" id="closeSystemUploadDialog"
+                    class="rpgm-clone-dialog-close" aria-label="Close Image Uploader">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="rpgm-upload-dialog-body">
+            <!-- Select the image source without leaving the RPGM dialog. -->
+            <div class="rpgm-upload-source-tabs" role="group" aria-label="Image source">
+                <button type="button" id="systemUploadFileTab"
+                        class="rpgm-upload-source-tab active" aria-pressed="true">
+                    <i class="bi bi-pc-display me-1" aria-hidden="true"></i> My Files
+                </button>
+                <button type="button" id="systemUploadUrlTab"
+                        class="rpgm-upload-source-tab" aria-pressed="false">
+                    <i class="bi bi-globe2 me-1" aria-hidden="true"></i> Web Address
+                </button>
+            </div>
+
+            <div id="systemUploadFilePanel">
+                <label for="systemUploadFile" class="rpgm-image-manager-label">
+                    Choose Image (JPG, PNG, or WebP; maximum 10 MB)
+                </label>
+                <input id="systemUploadFile" type="file" class="form-control"
+                       accept="image/jpeg,image/png,image/webp">
+            </div>
+
+            <div id="systemUploadUrlPanel" class="d-none">
+                <label for="systemUploadUrl" class="rpgm-image-manager-label">
+                    Image Web Address (HTTPS)
+                </label>
+                <div class="rpgm-upload-url-row">
+                    <input type="url" id="systemUploadUrl" class="form-control"
+                           placeholder="https://example.com/image.jpg" inputmode="url">
+                    <button type="button" id="systemUploadLoadUrl"
+                            class="btn rpgm-btn-confirm-clone">Load Image</button>
+                </div>
+                <p class="rpgm-upload-url-note">
+                    The image host must permit cross-origin image access for cropping.
+                    If loading fails, save the image locally and select My Files.
+                </p>
+            </div>
+
+            <div class="rpgm-upload-workspace mt-3">
+                <div id="systemUploadEmpty" class="rpgm-upload-empty">
+                    <i class="bi bi-image" aria-hidden="true"></i>
+                    <span>Select an image to preview and crop</span>
+                </div>
+                <img id="systemUploadCropImage" class="d-none"
+                     alt="Image to crop before uploading">
+            </div>
+
+            <div class="rpgm-upload-crop-controls mt-2">
+                <button type="button" id="systemUploadZoomOut"
+                        class="btn btn-outline-secondary" disabled>
+                    <i class="bi bi-zoom-out me-1"></i>Zoom Out
+                </button>
+                <button type="button" id="systemUploadZoomIn"
+                        class="btn btn-outline-secondary" disabled>
+                    <i class="bi bi-zoom-in me-1"></i>Zoom In
+                </button>
+                <button type="button" id="systemUploadReset"
+                        class="btn btn-outline-secondary ms-auto" disabled>
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                </button>
+            </div>
+
+            <p class="rpgm-upload-hint">
+                Drag the image to position it in the 5:2 hero frame.
+                The original image remains available for future recropping.
+            </p>
+            <div id="systemUploadError" class="alert alert-danger d-none"
+                 role="alert" aria-live="polite"></div>
+
+            <div class="rpgm-clone-dialog-actions">
+                <button type="button" id="cancelSystemUploadDialog"
+                        class="btn btn-outline-secondary">Cancel</button>
+                <button type="button" id="confirmSystemUpload"
+                        class="btn rpgm-btn-confirm-clone" disabled>
+                    <i class="bi bi-upload me-1"></i>Upload Image
+                </button>
+            </div>
+        </div>
+    </dialog>
 
 <!-- Cloneable toggle script to enforce that private systems cannot be cloned -->
 <script>
@@ -510,9 +610,8 @@
 
 <th:block layout:fragment="scripts">
 
-    <!-- Cloudinary Upload Widget -->
-    <script src="https://upload-widget.cloudinary.com/latest/global/all.js">
-    </script>
+    <!-- Cropper.js 1.6.2 (same editor as Game System hero profile) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 
     <!-- RPGM Workbench Image Management -->
     <script th:src="@{/js/custom-images.js}">

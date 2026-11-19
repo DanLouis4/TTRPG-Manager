@@ -93,6 +93,9 @@ public class Image {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Column(name = "cleanup_pending", nullable = false)
+    private boolean cleanupPending = false;
+
     /**
      * Constructs an empty Image instance for JPA.
      */
@@ -307,5 +310,23 @@ public class Image {
      */
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    /**
+     * Returns whether the image is pending cleanup.
+     *
+     * @return true if cleanup is pending, false otherwise
+     */
+    public boolean isCleanupPending() {
+        return cleanupPending;
+    }
+
+    /**
+     * Sets the cleanup pending status for the image.
+     *
+     * @param cleanupPending true if cleanup is pending, false otherwise
+     */
+    public void setCleanupPending(boolean cleanupPending) {
+        this.cleanupPending = cleanupPending;
     }
 }

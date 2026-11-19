@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <!-- =====================================================
+         Shared Profile Banner
+         Used by Game Systems, and Campaigns
+         ===================================================== -->
+
+    <section th:fragment="profileBanner(recordName, recordType, imageUrl)"
+             class="rpgm-profile-banner">
+
+        <!-- Banner Image -->
+        <img th:if="${imageUrl != null}"
+             th:src="${imageUrl}"
+             th:alt="${recordName + ' banner'}"
+             class="rpgm-profile-banner-image">
+
+        <!-- No Image Placeholder -->
+        <div th:if="${imageUrl == null}"
+             class="rpgm-profile-banner-placeholder">
+
+            <i class="bi bi-image" aria-hidden="true"></i>
+
+            <span th:text="${recordType + ' Banner'}">
+                Record Banner
+            </span>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

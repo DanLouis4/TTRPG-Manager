@@ -1,175 +1,133 @@
 <!DOCTYPE html>
 <html lang="en"
-    xmlns:th="http://www.thymeleaf.org"
-    xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-    xmlns:sec="http://www.thymeleaf.org/extras/spring-security" 
-    layout:decorate="~{layouts/defaultTemplate}">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layouts/defaultTemplate}">
 
 <head>
     <title>Dashboard</title>
+
+    <!-- Dashboard-only styles; shared layouts and fragments remain unchanged. -->
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/custom-dashboard.css}">
+    </th:block>
 </head>
 
 <body>
 
-    <section layout:fragment="content">
+    <section layout:fragment="content" class="rpgm-dashboard flex-grow-1">
 
         <!-- ========================================================= -->
         <!-- Dashboard Header                                          -->
         <!-- ========================================================= -->
 
-        <section class="container pt-5 pb-3">
+        <header class="rpgm-dashboard-header">
+            <div class="container text-center">
+                <p class="rpgm-dashboard-eyebrow mb-2">RPGM Workbench</p>
 
-            <div class="text-center">
+                <h1 class="display-6 fw-bold mb-2">Dashboard</h1>
 
-                <h1 class="display-6 fw-bold">
-                    Dashboard
-                </h1>
-
-                <p class="lead mb-0">
+                <p class="rpgm-dashboard-welcome mb-0">
                     Welcome,
-                    <strong th:text="${#authentication.name}">
-                        User
-                    </strong>.
+                    <strong th:text="${#authentication.name}">User</strong>.
                 </p>
-
             </div>
+        </header>
 
-        </section>
+        <!-- ========================================================= -->
+        <!-- Dashboard Feedback                                        -->
+        <!-- ========================================================= -->
 
-        <!-- ===================================================== -->
-        <!-- Dashboard Feedback                                    -->
-        <!-- ===================================================== -->
-
-        <div class="alert alert-success"
-            role="alert"
-            th:if="${message != null}">
-
-            <i class="bi bi-check-circle me-2"></i>
-
-            <span th:text="${message}">
-                Game System cloned successfully.
-            </span>
-
+        <div class="container" th:if="${message != null}">
+            <div class="alert alert-success rpgm-dashboard-feedback" role="status">
+                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                <span th:text="${message}">Action completed successfully.</span>
+            </div>
         </div>
 
         <!-- ========================================================= -->
         <!-- Game Systems                                              -->
         <!-- ========================================================= -->
 
-        <section class="container py-4">
+        <section class="container rpgm-dashboard-section" aria-labelledby="dashboard-systems-title">
 
-            <!-- Section Header -->
-            <div class="text-center mb-3">
+            <div class="rpgm-dashboard-section-heading text-center">
+                <span class="rpgm-dashboard-section-icon" aria-hidden="true">
+                    <i class="bi bi-journal-bookmark"></i>
+                </span>
+                <h2 id="dashboard-systems-title" class="h4 text-uppercase mb-1">Game Systems</h2>
 
-                <h2 class="h4 text-uppercase mb-1">
-                    Game Systems
-                </h2>
-
-
-                <!-- Game Designer -->
                 <p sec:authorize="hasRole('GAME_DESIGNER')"
-                class="text-muted fst-italic mb-0">
-                    Owned Game Systems
-                </p>
+                   class="rpgm-dashboard-subtitle fst-italic mb-0">Owned Game Systems</p>
 
-
-                <!-- Game Master / Player -->
                 <p sec:authorize="hasAnyRole('PLAYER', 'GAME_MASTER')"
-                class="text-muted fst-italic mb-0">
-                    Available Game Systems
-                </p>
+                   class="rpgm-dashboard-subtitle fst-italic mb-0">Available Game Systems</p>
 
-
-                <!-- Administrator -->
                 <p sec:authorize="hasRole('ADMINISTRATOR')"
-                class="text-muted fst-italic mb-0">
-                    Game System Administration
-                </p>
-
+                   class="rpgm-dashboard-subtitle fst-italic mb-0">Game System Administration</p>
             </div>
 
-
-            <!-- Reusable Game System List -->
-            <div th:replace="
-                ~{fragments/game-system/list
-                :: gameSystemList(${gameSystems})}">
+            <!-- Existing reusable list fragment: no controller/model changes. -->
+            <div class="rpgm-dashboard-table">
+                <div th:replace="~{fragments/game-system/list :: gameSystemList(${gameSystems})}"></div>
             </div>
 
-            <!-- Game Designer Create Action -->
-            <div sec:authorize="hasAnyRole('GAME_DESIGNER', 'ADMINISTRATOR')">
+            <div class="rpgm-dashboard-actions">
+                <div sec:authorize="hasAnyRole('GAME_DESIGNER', 'ADMINISTRATOR')">
+                    <a class="btn rpgm-dashboard-create"
+                       th:href="@{/systems/create}">
+                        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                        Create Game System
+                    </a>
+                </div>
 
-                <a class="btn btn-primary"
-                th:href="@{/systems/create}">
-
-                    <i class="bi bi-plus-circle"></i>
-                    Create Game System
-
+                <a th:href="@{/systems}" class="btn rpgm-dashboard-show-more">
+                    View All Game Systems
+                    <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                 </a>
-
-            </div>
-
-            </div>
-            <!-- Full Module Link -->
-            <div class="text-center mt-3">
-
-                <a th:href="@{/systems}"
-                class="btn btn-outline-dark btn-sm px-4">
-                    Show More
-                </a>
-
             </div>
 
         </section>
-
 
         <!-- ========================================================= -->
         <!-- Campaigns                                                 -->
         <!-- ========================================================= -->
 
-        <section class="container py-4">
+        <section class="container rpgm-dashboard-section" aria-labelledby="dashboard-campaigns-title">
 
-            <div class="text-center mb-3">
+            <div class="rpgm-dashboard-section-heading text-center">
+                <span class="rpgm-dashboard-section-icon" aria-hidden="true">
+                    <i class="bi bi-map"></i>
+                </span>
+                <h2 id="dashboard-campaigns-title" class="h4 text-uppercase mb-1">Campaigns</h2>
 
-                <h2 class="h4 text-uppercase mb-1">
-                    Campaigns
-                </h2>
-
-                <!-- Player -->
                 <p sec:authorize="hasRole('PLAYER')"
-                class="text-muted fst-italic mb-0">
-                    Available Campaigns
-                </p>
+                   class="rpgm-dashboard-subtitle fst-italic mb-0">Available Campaigns</p>
 
-                <!-- Game Master / Game Designer -->
                 <p sec:authorize="hasAnyRole('GAME_MASTER', 'GAME_DESIGNER')"
-                class="text-muted fst-italic mb-0">
-                    Owned and Available Campaigns
-                </p>
+                   class="rpgm-dashboard-subtitle fst-italic mb-0">Owned and Available Campaigns</p>
 
-                <!-- Administrator -->
                 <p sec:authorize="hasRole('ADMINISTRATOR')"
-                class="text-muted fst-italic mb-0">
-                    Campaign Administration
-                </p>
-
+                   class="rpgm-dashboard-subtitle fst-italic mb-0">Campaign Administration</p>
             </div>
 
-
-            <!-- Reusable Campaign List -->
-            <div th:replace="
-                ~{fragments/campaign/list
-                :: campaignList(${campaigns})}">
+            <div class="rpgm-dashboard-table">
+                <div th:replace="~{fragments/campaign/list :: campaignList(${campaigns})}"></div>
             </div>
 
-
-            <!-- Full Module Link -->
-            <div class="text-center mt-3">
-
-                <a th:href="@{/campaigns}"
-                class="btn btn-outline-dark btn-sm px-4">
-                    Show More
+            <div class="rpgm-dashboard-actions">
+                <div sec:authorize="hasAnyRole('GAME_DESIGNER', 'ADMINISTRATOR')">
+                    <a class="btn rpgm-dashboard-create"
+                       th:href="@{/campaigns/create}">
+                        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                        Create Campaign
+                    </a>
+                </div>
+                <a th:href="@{/campaigns}" class="btn rpgm-dashboard-show-more">
+                    View All Campaigns
+                    <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                 </a>
-
             </div>
 
         </section>
@@ -178,49 +136,30 @@
         <!-- Characters                                                -->
         <!-- ========================================================= -->
 
-        <section class="container py-4">
+        <section class="container rpgm-dashboard-section" aria-labelledby="dashboard-characters-title">
 
-            <div class="text-center mb-3">
+            <div class="rpgm-dashboard-section-heading text-center">
+                <span class="rpgm-dashboard-section-icon" aria-hidden="true">
+                    <i class="bi bi-person-badge"></i>
+                </span>
+                <h2 id="dashboard-characters-title" class="h4 text-uppercase mb-1">Characters</h2>
 
-                <h2 class="h4 text-uppercase mb-1">
-                    Characters
-                </h2>
+                <p sec:authorize="hasAnyRole('PLAYER', 'GAME_MASTER', 'GAME_DESIGNER')"
+                   class="rpgm-dashboard-subtitle fst-italic mb-0">Owned Characters</p>
 
-                <!-- Player / Game Master / Game Designer -->
-                <p sec:authorize="
-                        hasAnyRole(
-                            'PLAYER',
-                            'GAME_MASTER',
-                            'GAME_DESIGNER'
-                        )"
-                class="text-muted fst-italic mb-0">
-                    Owned Characters
-                </p>
-
-                <!-- Administrator -->
                 <p sec:authorize="hasRole('ADMINISTRATOR')"
-                class="text-muted fst-italic mb-0">
-                    Character Administration
-                </p>
-
+                   class="rpgm-dashboard-subtitle fst-italic mb-0">Character Administration</p>
             </div>
 
-
-            <!-- Reusable Character List -->
-            <div th:replace="
-                ~{fragments/character/list
-                :: characterList(${characters})}">
+            <div class="rpgm-dashboard-table">
+                <div th:replace="~{fragments/character/list :: characterList(${characters})}"></div>
             </div>
 
-
-            <!-- Full Module Link -->
-            <div class="text-center mt-3">
-
-                <a th:href="@{/characters}"
-                class="btn btn-outline-dark btn-sm px-4">
-                    Show More
+            <div class="rpgm-dashboard-actions rpgm-dashboard-actions-end">
+                <a th:href="@{/characters}" class="btn rpgm-dashboard-show-more">
+                    View All Characters
+                    <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                 </a>
-
             </div>
 
         </section>

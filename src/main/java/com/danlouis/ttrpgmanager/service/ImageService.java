@@ -9,9 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
+import com.danlouis.ttrpgmanager.entity.Campaign;
 import com.danlouis.ttrpgmanager.entity.GameSystem;
 import com.danlouis.ttrpgmanager.entity.Image;
 import com.danlouis.ttrpgmanager.entity.User;
+import com.danlouis.ttrpgmanager.repository.CampaignRepository;
 import com.danlouis.ttrpgmanager.repository.ImageRepository;
 import com.danlouis.ttrpgmanager.repository.UserRepository;
 
@@ -34,6 +36,7 @@ import com.danlouis.ttrpgmanager.repository.UserRepository;
 public class ImageService {
 
     private final ImageRepository imageRepository;
+    private final CampaignRepository campaignRepository;
     private final UserRepository userRepository;
     private final GameSystemService gameSystemService;
     private final Cloudinary cloudinary;
@@ -49,11 +52,13 @@ public class ImageService {
      */
     public ImageService(
             ImageRepository imageRepository,
+            CampaignRepository campaignRepository,
             UserRepository userRepository,
             GameSystemService gameSystemService,
             Cloudinary cloudinary) {
 
         this.imageRepository = imageRepository;
+        this.campaignRepository = campaignRepository;
         this.userRepository = userRepository;
         this.gameSystemService = gameSystemService;
         this.cloudinary = cloudinary;
@@ -73,14 +78,31 @@ public class ImageService {
     @Transactional(readOnly = true)
     public Optional<Image> getGameSystemImage(Long gameSystemId) {
 
-        GameSystem gameSystem
-                = gameSystemService.getGameSystemById(gameSystemId);
+        GameSystem gameSystem = gameSystemService.getGameSystemById(gameSystemId);
 
         return imageRepository.findByGameSystem(gameSystem);
     }
 
+    /**
+     * Returns the image associated with the specified Campaign.
+     *
+     * <p>
+     * An empty Optional is returned when the Campaign does not have an image
+     * assigned.</p>
+     *
+     * @param campaignId identifier of the Campaign
+     * @return image associated with the Campaign, if one exists
+     */
+    @Transactional(readOnly = true)
+    public Optional<Image> getImageForCampaign(Long campaignId) {
+
+        Campaign campaign = new Campaign();
+        campaign.setCampaignId(campaignId);
+
+        return imageRepository.findByCampaignId(campaignId);
+    }
+
     // -------------------- Creation and Modification -------------------- //
-    
     /**
      * Creates an independent copy of a Game System image for a cloned Game
      * System.
@@ -104,9 +126,7 @@ public class ImageService {
             Long clonedGameSystemId,
             String username) {
 
-        GameSystem sourceGameSystem
-                = gameSystemService.getGameSystemById(
-                        sourceGameSystemId);
+        GameSystem sourceGameSystem = gameSystemService.getGameSystemById(sourceGameSystemId);
 
         Image sourceImage
                 = imageRepository
@@ -229,10 +249,7 @@ public class ImageService {
             String cloudinaryPublicId,
             String imageUrl) {
 
-        GameSystem gameSystem
-                = gameSystemService.getManageableGameSystemById(
-                        gameSystemId,
-                        username);
+        GameSystem gameSystem = gameSystemService.getManageableGameSystemById(gameSystemId, username);
 
         User uploadedBy = getUserByUsername(username);
 
@@ -273,6 +290,215 @@ public class ImageService {
         return imageRepository.save(image);
     }
 
+    /**
+     * Updates the custom crop of an existing Game System image in Cloudinary.
+     *
+     * <p>The underlying image asset and its database record are preserved.
+     * Only the custom crop coordinates used by {@code c_crop,g_custom}
+     * are changed. The CDN is asked to invalidate cached derived images.</p>
+     *
+     * @param gameSystemId identifier of the Game System
+     * @param username authenticated username
+     * @param x left edge of the crop in original-image pixels
+     * @param y top edge of the crop in original-image pixels
+     * @param width crop width in original-image pixels
+     * @param height crop height in original-image pixels
+     * @throws IllegalArgumentException if the crop is invalid or no image exists
+     * @throws SecurityException if the user cannot manage the Game System
+     * @throws IllegalStateException if Cloudinary rejects the update
+     */
+    public void updateGameSystemImageCrop(
+            Long gameSystemId,
+            String username,
+            int x,
+            int y,
+            int width,
+            int height) {
+
+        GameSystem gameSystem = gameSystemService
+                .getManageableGameSystemById(gameSystemId, username);
+
+        if (gameSystem.isDeleted()) {
+            throw new IllegalArgumentException(
+                    "Cannot edit an image belonging to a deleted Game System.");
+        }
+
+        Image image = imageRepository.findByGameSystem(gameSystem)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Game System image unavailable."));
+
+        // A 5:2 crop is required for the shared desktop hero.
+        // Allow minor deviations caused by integer pixel rounding.
+        if (x < 0 || y < 0 || width <= 0 || height <= 0
+                || (long) x + width > Integer.MAX_VALUE
+                || (long) y + height > Integer.MAX_VALUE
+                || Math.abs((double) width / height - 2.5) > 0.03) {
+            throw new IllegalArgumentException(
+                    "Invalid hero image crop coordinates.");
+        }
+
+        String coordinates = x + "," + y + "," + width + "," + height;
+
+        try {
+            // Check the actual dimensions of the original Cloudinary asset.
+            // The browser's dimensions are not trusted for server-side validation.
+            Map<?, ?> asset = cloudinary.api().resource(
+                    image.getCloudinaryPublicId(),
+                    ObjectUtils.asMap(
+                            "resource_type", "image",
+                            "type", "upload"));
+
+            Object assetWidthValue = asset.get("width");
+            Object assetHeightValue = asset.get("height");
+
+            if (!(assetWidthValue instanceof Number)
+                    || !(assetHeightValue instanceof Number)) {
+                throw new IllegalStateException(
+                        "Cloudinary did not return the original image dimensions.");
+            }
+
+            long assetWidth = ((Number) assetWidthValue).longValue();
+            long assetHeight = ((Number) assetHeightValue).longValue();
+
+            if (assetWidth <= 0 || assetHeight <= 0
+                    || (long) x + width > assetWidth
+                    || (long) y + height > assetHeight) {
+                throw new IllegalArgumentException(
+                        "Crop rectangle must remain inside the original image.");
+            }
+
+            cloudinary.uploader().explicit(
+                    image.getCloudinaryPublicId(),
+                    ObjectUtils.asMap(
+                            "type", "upload",
+                            "resource_type", "image",
+                            "custom_coordinates", coordinates,
+                                "invalidate", true));
+        } catch (Exception exception) {
+                throw new IllegalStateException(
+                        "Unable to update Game System image crop.",
+                        exception);
+        }
+    }
+
+    /** Validates Campaign image management without introducing a service cycle. */
+    private Campaign getManageableImageCampaign(Long campaignId, String username) {
+        User user = getUserByUsername(username);
+        String role = user.getRole().getRoleName();
+        if (!"GAME_MASTER".equals(role) && !"GAME_DESIGNER".equals(role)
+                && !"ADMINISTRATOR".equals(role)) {
+            throw new SecurityException("Campaign management permissions are required.");
+        }
+        Campaign campaign = campaignRepository.findById(campaignId)
+                .orElseThrow(() -> new IllegalArgumentException("Campaign unavailable."));
+        if (!campaign.getOwner().getUserId().equals(user.getUserId())) {
+            throw new SecurityException("You cannot manage this Campaign image.");
+        }
+        return campaign;
+    }
+
+    // -------------------- Campaign Image Management -------------------- //
+
+    /**
+     * Associates a Cloudinary asset with an existing Campaign. Only the
+     * Campaign's record owner with management permission may update it.
+     *
+     * @param campaignId Campaign identifier
+     * @param username authenticated username
+     * @param cloudinaryAssetId Cloudinary asset ID
+     * @param cloudinaryPublicId Cloudinary public ID
+     * @param imageUrl original secure Cloudinary URL
+     * @return saved image record
+     */
+    @Transactional
+    public Image saveCampaignImage(
+            Long campaignId, String username,
+            String cloudinaryAssetId, String cloudinaryPublicId, String imageUrl) {
+
+        Campaign campaign = getManageableImageCampaign(campaignId, username);
+        if (campaign.isDeleted()) {
+            throw new IllegalArgumentException("Cannot update a deleted Campaign's image.");
+        }
+        User uploadedBy = getUserByUsername(username);
+        String assetId = normalizeRequiredValue(cloudinaryAssetId, "Cloudinary asset ID");
+        String publicId = normalizeRequiredValue(cloudinaryPublicId, "Cloudinary public ID");
+        String url = normalizeRequiredValue(imageUrl, "Image URL");
+
+        Image image = imageRepository.findByCampaignId(campaignId)
+                .orElseGet(() -> new Image(null, campaignId, null,
+                        assetId, publicId, url, uploadedBy));
+        image.setGameSystem(null);
+        image.setCampaignId(campaignId);
+        image.setCharacterId(null);
+        image.setCloudinaryAssetId(assetId);
+        image.setCloudinaryPublicId(publicId);
+        image.setImageUrl(url);
+        image.setUploadedBy(uploadedBy);
+        image.setCleanupPending(false);
+        return imageRepository.save(image);
+    }
+
+    /** Removes a Campaign's image after validating the current record owner. */
+    @Transactional
+    public void deleteCampaignImage(Long campaignId, String username) {
+        Campaign campaign = getManageableImageCampaign(campaignId, username);
+        if (campaign.isDeleted()) {
+            throw new IllegalArgumentException("Cannot update a deleted Campaign's image.");
+        }
+        Image image = imageRepository.findByCampaignId(campaignId)
+                .orElse(null);
+        if (image == null) return;
+        try {
+            cloudinary.uploader().destroy(image.getCloudinaryPublicId(),
+                    ObjectUtils.asMap("invalidate", true));
+        } catch (IOException exception) {
+            throw new IllegalStateException("Unable to remove Campaign image.", exception);
+        }
+        imageRepository.delete(image);
+    }
+
+    /**
+     * Updates an existing Campaign image's Cloudinary custom crop using
+     * server-validated original image bounds and the fixed 5:2 hero ratio.
+     */
+    public void updateCampaignImageCrop(
+            Long campaignId, String username, int x, int y, int width, int height) {
+
+        Campaign campaign = getManageableImageCampaign(campaignId, username);
+        if (campaign.isDeleted()) {
+            throw new IllegalArgumentException("Cannot crop an image of a deleted Campaign.");
+        }
+        Image image = imageRepository.findByCampaignId(campaignId)
+                .orElseThrow(() -> new IllegalArgumentException("Campaign image unavailable."));
+        if (x < 0 || y < 0 || width <= 0 || height <= 0
+                || Math.abs((double) width / height - 2.5) > 0.03) {
+            throw new IllegalArgumentException("Invalid hero crop coordinates.");
+        }
+        try {
+            Map<?, ?> resource = cloudinary.api().resource(
+                    image.getCloudinaryPublicId(),
+                    ObjectUtils.asMap("resource_type", "image", "type", "upload"));
+            Object rawWidth = resource.get("width");
+            Object rawHeight = resource.get("height");
+            if (!(rawWidth instanceof Number) || !(rawHeight instanceof Number)) {
+                throw new IllegalStateException("Original image dimensions are unavailable.");
+            }
+            long originalWidth = ((Number) rawWidth).longValue();
+            long originalHeight = ((Number) rawHeight).longValue();
+            if ((long) x + width > originalWidth || (long) y + height > originalHeight) {
+                throw new IllegalArgumentException("Crop must remain inside the original image.");
+            }
+            cloudinary.uploader().explicit(image.getCloudinaryPublicId(),
+                    ObjectUtils.asMap("type", "upload", "resource_type", "image",
+                            "custom_coordinates", x + "," + y + "," + width + "," + height,
+                            "invalidate", true));
+        } catch (IllegalArgumentException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new IllegalStateException("Unable to update Campaign crop.", exception);
+        }
+    }
+
     // -------------------- Deletion -------------------- //
     /**
      * Removes the image associated with the specified Game System from
@@ -286,22 +512,16 @@ public class ImageService {
      * @throws IllegalStateException if Cloudinary cannot remove the asset
      */
     @Transactional
-    public String deleteGameSystemImage(
-            Long gameSystemId,
-            String username) {
+    public String deleteGameSystemImage(Long gameSystemId, String username) {
 
-        GameSystem gameSystem
-                = gameSystemService.getManageableGameSystemById(
-                        gameSystemId,
-                        username);
+        GameSystem gameSystem = gameSystemService.getManageableGameSystemById(gameSystemId, username);
 
         Image image = imageRepository
                 .findByGameSystem(gameSystem)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Game System image unavailable."));
 
-        String cloudinaryPublicId
-                = image.getCloudinaryPublicId();
+        String cloudinaryPublicId = image.getCloudinaryPublicId();
 
         try {
 
@@ -321,6 +541,183 @@ public class ImageService {
         imageRepository.delete(image);
 
         return cloudinaryPublicId;
+    }
+
+    /**
+     * Marks a Game System image for Cloudinary cleanup.
+     *
+     * <p>
+     * The image record is retained with its Cloudinary identifiers. Once the
+     * Game System is purged, its association becomes NULL through the database
+     * foreign-key constraint.
+     * </p>
+     *
+     * @param gameSystemId identifier of the Game System being purged
+     * @return image database ID, or empty if no image exists
+     * @throws IllegalStateException if the image is shared
+     */
+    @Transactional
+    public Optional<Long> markGameSystemImageForCleanup(
+            Long gameSystemId) {
+
+        GameSystem gameSystem = gameSystemService.getGameSystemById(gameSystemId);
+
+        Optional<Image> optionalImage = imageRepository.findByGameSystem(gameSystem);
+
+        if (optionalImage.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Image image = optionalImage.get();
+
+        // Prevent deletion of an image associated with other records.
+        if (image.getCampaignId() != null
+                || image.getCharacterId() != null) {
+            throw new IllegalStateException(
+                    "Cannot purge a shared image asset.");
+        }
+
+        // Mark this image for cleanup after the Game System
+        // has been successfully purged.
+        image.setCleanupPending(true);
+
+        // Detach the image from the Game System before deletion.
+        // This avoids retaining an entity relationship to a
+        // Game System being removed from the persistence context.
+        image.setGameSystem(null);
+
+        imageRepository.save(image);
+
+        return Optional.of(image.getImageId());
+    }
+
+    /**
+     * Marks a Campaign's associated image for Cloudinary cleanup.
+     *
+     * <p>
+     * This method participates in the calling database transaction. It marks
+     * the image as pending cleanup before the associated Campaign is
+     * permanently deleted. The image's Cloudinary identifiers remain stored in
+     * the database.
+     * </p>
+     *
+     * <p>
+     * After the Campaign deletion commits, its foreign-key association is set
+     * to NULL. The image record is retained until Cloudinary deletion succeeds,
+     * allowing failed cleanup attempts to be retried.
+     * </p>
+     *
+     * @param campaignId identifier of the Campaign being purged
+     * @return Image ID as a Long, if an image exists
+     * @throws IllegalStateException if the image is shared with another record
+     */
+    @Transactional
+    public Optional<Long> markCampaignImageForCleanup(Long campaignId) {
+
+        Optional<Image> optionalImage = imageRepository.findByCampaignId(campaignId);
+
+        if (optionalImage.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Image image = optionalImage.get();
+
+        // Do not schedule an image still used by another record.
+        if (image.getGameSystem() != null
+                || image.getCharacterId() != null) {
+            throw new IllegalStateException(
+                    "Cannot purge a shared image asset.");
+        }
+
+        // Mark this image for cleanup after the Campaign
+        // has been successfully purged.
+        image.setCleanupPending(true);
+
+        // Detach the image from the Campaign before deletion.
+        // This avoids retaining an entity relationship to a
+        // Campaign being removed from the persistence context.
+        image.setCampaignId(null);
+
+        imageRepository.save(image);
+
+        return Optional.of(image.getImageId());
+    }
+
+    /**
+     * Permanently deletes a pending image from Cloudinary and removes its
+     * database record after successful cleanup.
+     *
+     * <p>
+     * Only images explicitly marked for cleanup and no longer associated with a
+     * Game System, Campaign, or Character are eligible for deletion.
+     * </p>
+     *
+     * <p>
+     * If Cloudinary deletion fails, the image record remains available for a
+     * future administrative cleanup attempt. A Cloudinary "not found" response
+     * is treated as success because the external asset no longer exists.
+     * </p>
+     *
+     * @param imageId database identifier of the pending image
+     * @throws IllegalStateException if cleanup is not permitted
+     */
+    public void deletePendingCloudinaryImage(Long imageId) {
+
+        // Retrieve the pending image.
+        Image image = imageRepository.findById(imageId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Image record not found: " + imageId));
+
+        // Verify the image is scheduled for cleanup.
+        if (!image.isCleanupPending()) {
+            throw new IllegalStateException(
+                    "Image is not marked for cleanup.");
+        }
+
+        // Prevent deletion of an associated image.
+        if (image.getGameSystem() != null
+                || image.getCampaignId() != null
+                || image.getCharacterId() != null) {
+
+            throw new IllegalStateException(
+                    "Image is still associated with a record.");
+        }
+
+        String publicId = image.getCloudinaryPublicId();
+
+        Map<?, ?> result;
+
+        try {
+
+            // Request permanent deletion from Cloudinary.
+            result = cloudinary.uploader().destroy(
+                    publicId,
+                    ObjectUtils.emptyMap());
+
+        } catch (IOException exception) {
+
+            throw new IllegalStateException(
+                    "Cloudinary deletion request failed: " + publicId,
+                    exception);
+        }
+
+        // Examine Cloudinary's response.
+        String status = String.valueOf(result.get("result"));
+
+        // Only remove the database record when
+        // the Cloudinary asset is confirmed absent.
+        if ("ok".equals(status)
+                || "not found".equals(status)) {
+
+            imageRepository.deleteById(imageId);
+
+        } else {
+
+            throw new IllegalStateException(
+                    "Cloudinary deletion failed for "
+                    + publicId + ": " + status);
+        }
+
     }
 
     // -------------------- Validation Helpers -------------------- //

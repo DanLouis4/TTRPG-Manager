@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+    <!-- =========================================================
+         Campaign Gallery Grid
+         Index-only; the Dashboard continues to use campaign/list.
+         ========================================================= -->
+
+    <div th:fragment="campaignGrid(campaigns, campaignImages)">
+
+        <div th:if="${campaigns == null or #lists.isEmpty(campaigns)}"
+             class="rpgm-gallery-empty text-center py-5">
+            <i class="bi bi-map fs-1 mb-3" aria-hidden="true"></i>
+            <h3>No Campaigns Found</h3>
+            <p class="mb-0">There are currently no public Campaigns available to display.</p>
+        </div>
+
+        <!-- Reuse the existing responsive Game System gallery grid styling. -->
+        <div th:if="${campaigns != null and !#lists.isEmpty(campaigns)}"
+             class="rpgm-game-systems-grid">
+
+            <th:block th:each="campaign : ${campaigns}">
+                <th:block th:replace="~{fragments/campaign/card ::
+                    campaignCard(
+                        ${campaign},
+                        ${campaignImages != null ? campaignImages[campaign.campaignId] : null}
+                    )}">
+                </th:block>
+            </th:block>
+        </div>
+
+    </div>
+</body>
+</html>

@@ -10,14 +10,14 @@ import org.springframework.security.web.SecurityFilterChain;
 
 import jakarta.servlet.http.HttpServletResponse;
 
-
 /**
  * Configures application security and access rules for the TTRPG Manager.
  *
- * <p>Public-facing pages and static resources are available without
- * authentication. Protected application resources require an authenticated
- * user and are further restricted according to configured role and
- * authorization rules.</p>
+ * <p>
+ * Public-facing pages and static resources are available without
+ * authentication. Protected application resources require an authenticated user
+ * and are further restricted according to configured role and authorization
+ * rules.</p>
  *
  * @author Daniel Louis
  */
@@ -27,9 +27,10 @@ public class SecurityConfig {
     /**
      * Defines the HTTP security rules used by the application.
      *
-     * <p>The home page, public record-list pages, error page, and static
-     * resources are accessible to unauthenticated users. Other requests
-     * require authentication.</p>
+     * <p>
+     * The home page, public record-list pages, error page, and static resources
+     * are accessible to unauthenticated users. Other requests require
+     * authentication.</p>
      *
      * @param http the Spring Security HTTP configuration
      * @return the configured security filter chain
@@ -40,116 +41,121 @@ public class SecurityConfig {
             throws Exception {
 
         http
-        .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(auth -> auth
 
-                // ---------------------------------------------------------
-                // Static Resources
-                // ---------------------------------------------------------
+                        // ---------------------------------------------------------
+                        // Static Resources
+                        // ---------------------------------------------------------
+                        .requestMatchers(
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/videos/**",
+                                "/favicon.ico")
+                        .permitAll()
 
-                .requestMatchers(
-                        "/css/**",
-                        "/js/**",
-                        "/images/**",
-                        "/videos/**",
-                        "/favicon.ico")
-                .permitAll()
+                        // ---------------------------------------------------------
+                        // Public Application Routes
+                        // ---------------------------------------------------------
+                        .requestMatchers(
+                                "/",
+                                "/about",
+                                "/privacy-policy",
+                                "/terms-of-use",
+                                "/register",
+                                "/login",
+                                "/error")
+                        .permitAll()
 
+                        // ---------------------------------------------------------
+                        // Public Module and Profile Browsing
+                        // ---------------------------------------------------------
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/systems",
+                                "/systems/*",
+                                "/campaigns",
+                                "/campaigns/*",
+                                "/characters",
+                                "/characters/*")
+                        .permitAll()
 
-                // ---------------------------------------------------------
-                // Public Application Routes
-                // ---------------------------------------------------------
+                        // ---------------------------------------------------------
+                        // Game System Management
+                        // ---------------------------------------------------------
+                        .requestMatchers(
+                                "/systems/create",
+                                "/systems/*/edit",
+                                "/systems/*/delete",
+                                "/systems/*/terms/**")
+                        .hasAnyRole("GAME_DESIGNER", "ADMINISTRATOR")
 
-                .requestMatchers(
-                        "/",
-                        "/about",
-                        "/privacy-policy",
-                        "/terms-of-use",
-                        "/register",
-                        "/login",
-                        "/error")
-                .permitAll()
+                        // ---------------------------------------------------------
+                        // Campaign Management
+                        // ---------------------------------------------------------
+                        .requestMatchers(
+                                "/campaigns/create",
+                                "/campaigns/*/edit",
+                                "/campaigns/*/delete")
+                        .hasAnyRole(
+                                "GAME_MASTER",
+                                "GAME_DESIGNER",
+                                "ADMINISTRATOR")
 
+                        // ---------------------------------------------------------
+                        // Character Management
+                        // ---------------------------------------------------------
+                        .requestMatchers(
+                                "/characters/create",
+                                "/characters/*/edit",
+                                "/characters/*/delete")
+                        .authenticated()
 
-                // ---------------------------------------------------------
-                // Game System Management
-                // ---------------------------------------------------------
+                        // ---------------------------------------------------------
+                        // All Remaining Requests
+                        // ---------------------------------------------------------
 
-                .requestMatchers(
-                        "/systems/create",
-                        "/systems/*/edit",
-                        "/systems/*/delete",
-                        "/systems/*/terms/**")
-                .hasAnyRole("GAME_DESIGNER", "ADMINISTRATOR")
-
-
-                // ---------------------------------------------------------
-                // Public Game System Browsing
-                // ---------------------------------------------------------
-
-                .requestMatchers(
-                        HttpMethod.GET,
-                        "/systems",
-                        "/systems/*")
-                .permitAll()
-
-
-                // ---------------------------------------------------------
-                // Other Public Module Browsing
-                // ---------------------------------------------------------
-
-                .requestMatchers(
-                        HttpMethod.GET,
-                        "/campaigns",
-                        "/characters")
-                .permitAll()
-
-
-                // ---------------------------------------------------------
-                // All Remaining Requests
-                // ---------------------------------------------------------
-
-                .anyRequest()
-                .authenticated()
-        )
+                        .anyRequest()
+                        .authenticated()
+                )
                 // ---------------------------------------------------------
                 // Access Denied Handling
                 // ---------------------------------------------------------
                 .exceptionHandling(exception -> exception
-                .accessDeniedHandler((request, response, deniedException) -> {
+                        .accessDeniedHandler((request, response, deniedException) -> {
 
-                        String contextPath = request.getContextPath();
-                        String requestPath = request.getRequestURI();
+                            String contextPath = request.getContextPath();
+                            String requestPath = request.getRequestURI();
 
-                        // Game System creation attempted without required role
-                        if ("GET".equals(request.getMethod())
-                                && requestPath.equals(
-                                contextPath + "/systems/create")) {
+                            // Game System creation attempted without required role
+                            if ("GET".equals(request.getMethod())
+                                    && requestPath.equals(
+                                            contextPath + "/systems/create")) {
 
-                        response.sendRedirect(
-                                contextPath
-                                + "/systems?access=game-designer-required");
+                                response.sendRedirect(
+                                        contextPath
+                                        + "/systems?access=game-designer-required");
 
-                        return;
-                        }
+                                return;
+                            }
 
-                        // Preserve normal 403 behavior for other denied requests
-                        response.sendError(
-                                HttpServletResponse.SC_FORBIDDEN);
-                })
-        )
-
-            .formLogin(form -> form
-                .loginPage("/login")
-                .loginProcessingUrl("/login")
-                .defaultSuccessUrl("/dashboard", true)
-                .failureUrl("/login?status=error")
-                .permitAll()
-            )
-            .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?status=logout")
-                .permitAll()
-            );
+                            // Preserve normal 403 behavior for other denied requests
+                            response.sendError(
+                                    HttpServletResponse.SC_FORBIDDEN);
+                        })
+                )
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .defaultSuccessUrl("/dashboard", true)
+                        .failureUrl("/login?status=error")
+                        .permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?status=logout")
+                        .permitAll()
+                );
 
         return http.build();
     }

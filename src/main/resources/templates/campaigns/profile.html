@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layouts/defaultTemplate}">
+
+<head>
+
+    <title th:text="${campaign.name} + ' | RPGM Workbench'">
+        Campaign | RPGM Workbench
+    </title>
+
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/custom-campaigns.css}">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+    </th:block>
+
+</head>
+
+<body>
+
+    <main layout:fragment="content" class="rpgm-system-profile flex-grow-1">
+
+        <div class="container py-4">
+
+            <!-- ===================================================== -->
+            <!-- Return Navigation                                     -->
+            <!-- ===================================================== -->
+
+            <a th:href="@{/campaigns}" class="rpgm-profile-back-link">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to Campaigns
+
+            </a>
+
+
+            <div class="rpgm-profile-hero">
+            <!-- Campaign owner-only image management control -->
+            <button th:if="${canManageCampaign and !campaign.isDeleted}"
+                    type="button" id="editHeroImageButton"
+                    class="rpgm-hero-image-edit"
+                    title="Manage Hero Image" aria-label="Manage Campaign Hero Image">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            </button>
+
+            <!-- ===================================================== -->
+            <!-- Campaign Banner                                       -->
+            <!-- ===================================================== -->
+
+            <th:block
+                th:replace="~{fragments/profile/hero ::
+                    profileBanner(
+                        ${campaign.name},
+                        'Campaign',
+                        ${campaignImage != null
+                            ? #strings.replace(campaignImage.imageUrl,
+                                '/upload/', '/upload/c_crop,g_custom/c_limit,w_1600/')
+                            : null}
+                    )}">
+            </th:block>
+
+            <section class="rpgm-profile-heading">
+
+                <!-- ===================================================== -->
+                <!-- Campaign Identity                                     -->
+                <!-- ===================================================== -->
+
+                <div>
+
+                    <!-- Shared Campaign Identity -->
+                    <th:block th:replace="~{fragments/profile/identity ::
+                        profileIdentity(
+                            ${campaign.name},
+                            ${campaign.owner.username}
+                        )}">
+                    </th:block>
+
+                    <!-- Associated Game System -->
+                    <p class="rpgm-profile-byline">
+
+                        Game System:
+
+                        <!-- Available Game System -->
+                        <th:block th:if="${campaign.gameSystem != null
+                                        and !campaign.gameSystem.isDeleted}">
+
+                            <a th:href="@{/systems/{id}(id=${campaign.gameSystem.gameSystemId})}"
+                            th:text="${campaign.gameSystem.name}"
+                            class="rpgm-gallery-hero-link">
+                                Game System
+                            </a>
+
+                            by
+
+                            <span th:text="${campaign.gameSystem.owner.username}">
+                                Owner Username
+                            </span>
+
+                        </th:block>
+
+                        <!-- Deleted Game System -->
+                        <th:block th:if="${campaign.gameSystem != null
+                                        and campaign.gameSystem.isDeleted}">
+
+                            <span class="text-decoration-line-through"
+                                style="cursor: help;"
+                                title="Game System unavailable"
+                                th:text="${campaign.gameSystem.name}">
+                                Deleted Game System
+                            </span>
+
+                            by
+
+                            <span th:text="${campaign.gameSystem.owner.username}">
+                                Owner Username
+                            </span>
+
+                        </th:block>
+
+                        <!-- Permanently purged Game System -->
+                        <th:block th:if="${campaign.gameSystem == null}">
+
+                            <span class="text-muted"
+                                title="The original Game System has been permanently removed.">
+
+                                Game System has been removed.
+
+                            </span>
+
+                        </th:block>
+
+                    </p>
+
+                    <!-- =====================================================
+                        Campaign Cloning Attribution
+                        Display only when the current record contributor
+                        differs from the original contributor.
+                        ===================================================== -->
+
+                    <th:block th:if="${campaign.originalAddedBy != null
+                                    and campaign.owner.userId
+                                        != campaign.originalAddedBy.userId}">
+
+                        <th:block th:replace="~{fragments/profile/attribution ::
+                            profileAttribution(
+                                ${sourceName},
+                                ${sourceUrl},
+                                ${sourceAddedBy}
+                            )}">
+                        </th:block>
+
+                    </th:block>
+
+                </div>
+
+                <!-- ===================================================== -->
+                <!-- Campaign Owner Actions                                -->
+                <!-- ===================================================== -->
+
+                <div th:if="${canManageCampaign}"
+                    class="rpgm-profile-owner-actions">
+
+                    <!-- Edit Basic Campaign Information -->
+                    <a th:if="${!campaign.isDeleted}"
+                    th:href="@{/campaigns/{id}/edit(id=${campaign.campaignId})}"
+                    class="btn rpgm-btn-edit"
+                    title="Edit Campaign Basics">
+
+                        <i class="bi bi-pencil-square me-1"></i>
+                        Edit Basics
+
+                    </a>
+
+                    <!-- Clone Campaign -->
+                    <button th:if="${!campaign.isDeleted
+                                and campaign.gameSystem != null
+                                and !campaign.gameSystem.isDeleted
+                                and campaign.gameSystem.active}"
+                            type="button"
+                            id="cloneCampaignButton"
+                            class="btn rpgm-btn-clone"
+                            title="Clone Campaign">
+
+                        <i class="bi bi-copy me-1"></i>
+                        Clone Campaign
+
+                    </button>
+
+                    <!-- Delete Campaign -->
+                    <form th:if="${canManageCampaign and !campaign.isDeleted}"
+                        th:action="@{/campaigns/{id}/delete(id=${campaign.campaignId})}"
+                        method="post"
+                        class="m-0">
+
+                        <button type="submit"
+                                class="btn rpgm-btn-delete"
+                                title="Move Campaign to Trash Bin">
+
+                            <i class="bi bi-trash3 me-1"></i>
+                            Delete Campaign
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+            <!-- Character creation is deferred until the Character Module. -->
+            <div class="rpgm-campaign-create-character"
+                 th:if="${!campaign.isDeleted and campaign.active
+                        and campaign.gameSystem != null
+                        and !campaign.gameSystem.isDeleted
+                        and campaign.gameSystem.active}">
+                <button type="button" class="btn rpgm-btn-clone" disabled
+                        title="Coming Soon — Character Management"
+                        aria-label="Create Character (Coming Soon)">
+                    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+                    Create Character — Coming Soon
+                </button>
+            </div>
+
+            <!-- ===================================================== -->
+            <!-- Campaign Profile Tabs                                 -->
+            <!-- ===================================================== -->
+
+            <nav class="rpgm-profile-tabs">
+
+                <div class="nav nav-tabs" id="campaignTabs" role="tablist">
+
+                    <!-- Overview -->
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab"
+                        data-bs-target="#overview-pane" type="button" role="tab" aria-controls="overview-pane"
+                        aria-selected="true">
+
+                        Overview
+
+                    </button>
+
+                    <!-- Characters -->
+                    <button class="nav-link" id="characters-tab" data-bs-toggle="tab" data-bs-target="#characters-pane"
+                        type="button" role="tab" aria-controls="characters-pane" aria-selected="false">
+
+                        Characters
+
+                    </button>
+
+                    <!-- Dynamic Campaign Section Tabs -->
+
+                    <th:block th:each="section : ${campaignSections}">
+
+                        <button class="nav-link"
+                                th:id="'section-' + ${section.campaignSectionId} + '-tab'"
+                                data-bs-toggle="tab"
+                                th:attr="data-bs-target='#section-' + ${section.campaignSectionId} + '-pane',
+                                        aria-controls='section-' + ${section.campaignSectionId} + '-pane'"
+                                type="button"
+                                role="tab"
+                                aria-selected="false">
+
+                            <i class="bi bi-lock-fill me-1"
+                            th:if="${section.isPrivate}"
+                            aria-hidden="true"></i>
+
+                            <span th:text="${section.sectionTitle}">
+                                Section Title
+                            </span>
+
+                        </button>
+
+                    </th:block>
+
+                    <!-- Add Campaign Section -->
+
+                    <a th:if="${canManageCampaign}"
+                        th:href="@{/campaigns/{campaignId}/sections/create(
+                            campaignId=${campaign.campaignId})}"
+                        class="nav-link rpgm-add-section-tab"
+                        title="Add Section"
+                        aria-label="Add Campaign Section">
+
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+            </nav>
+
+            </div> <!-- /.rpgm-profile-hero -->
+
+            <!-- ===================================================== -->
+            <!-- Campaign Tab Content                                  -->
+            <!-- ===================================================== -->
+
+            <section class="rpgm-profile-content">
+
+                <div class="tab-content" id="campaignTabContent">
+
+                    <!-- ============================================= -->
+                    <!-- Overview                                      -->
+                    <!-- ============================================= -->
+
+                    <div class="tab-pane fade show active" id="overview-pane" role="tabpanel"
+                        aria-labelledby="overview-tab" tabindex="0">
+
+                        <div th:replace="~{fragments/campaign/profile/overview
+                                          :: overviewTab(${campaign})}">
+                        </div>
+
+                    </div>
+
+                    <!-- ============================================= -->
+                    <!-- Characters                                    -->
+                    <!-- ============================================= -->
+
+                    <div class="tab-pane fade" id="characters-pane" role="tabpanel" aria-labelledby="characters-tab"
+                        tabindex="0">
+
+                        <div th:replace="~{fragments/campaign/profile/characters
+                                          :: charactersTab(${campaign})}">
+                        </div>
+
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- Dynamic Campaign Section Content                      -->
+                    <!-- ===================================================== -->
+
+                    <th:block th:each="section : ${campaignSections}">
+
+                        <div class="tab-pane fade"
+                            th:id="'section-' + ${section.campaignSectionId} + '-pane'"
+                            role="tabpanel"
+                            th:attr="aria-labelledby='section-' + ${section.campaignSectionId} + '-tab'"
+                            tabindex="0">
+
+                            <div th:replace="~{fragments/campaign/profile/section
+                                            :: sectionTab(${section})}">
+                            </div>
+
+                        </div>
+
+                    </th:block>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- Clone Campaign Dialog                                 -->
+        <!-- ===================================================== -->
+
+        <dialog th:if="${canManageCampaign
+                    and !campaign.isDeleted
+                    and campaign.gameSystem != null
+                    and !campaign.gameSystem.isDeleted
+                    and campaign.gameSystem.active}"
+                id="cloneCampaignDialog"
+                class="rpgm-clone-dialog"
+                th:attr="data-open-on-load=${cloneError != null}">
+
+            <!-- Dialog Header -->
+
+            <div class="rpgm-clone-dialog-header">
+
+                <div>
+                    <p class="rpgm-clone-dialog-eyebrow">
+                        Create Independent Copy
+                    </p>
+
+                    <h2>Clone Campaign</h2>
+                </div>
+
+                <button type="button"
+                        id="closeCloneCampaignDialogButton"
+                        class="rpgm-clone-dialog-close"
+                        aria-label="Close Clone Dialog">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <form method="post"
+                th:action="@{/campaigns/{campaignId}/clone(
+                    campaignId=${campaign.campaignId})}">
+
+                <!-- Source Information -->
+
+                <div class="rpgm-clone-source">
+
+                    <span class="rpgm-clone-source-label">
+                        Source Campaign
+                    </span>
+
+                    <strong th:text="${campaign.name}">
+                        Campaign Name
+                    </strong>
+
+                    <span class="rpgm-clone-source-added">
+                        Created by
+
+                        <strong th:text="${campaign.owner.username}">
+                            Campaign Owner
+                        </strong>
+                    </span>
+
+                </div>
+
+                <!-- Clone Error -->
+
+                <div th:if="${cloneError != null}"
+                    class="alert alert-danger mt-3"
+                    role="alert">
+
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+
+                    <span th:text="${cloneError}">
+                        Campaign could not be cloned.
+                    </span>
+
+                </div>
+
+                <!-- Clone Explanation -->
+
+                <div class="rpgm-clone-dialog-description">
+
+                    <p>
+                        Cloning creates an independent copy of this
+                        Campaign and its custom Sections.
+                        Associated Characters are not copied.
+                    </p>
+
+                    <p>
+                        Your copy will initially be
+                        <strong>private</strong>,
+                        <strong>inactive</strong>, and
+                        <strong>non-cloneable</strong>.
+
+                        After cloning, you may configure and edit it
+                        like any other Campaign you own.
+                    </p>
+
+                </div>
+
+                <!-- Clone Name -->
+
+                <div class="mb-4">
+
+                    <label for="cloneCampaignName"
+                        class="form-label fw-semibold">
+                        New Campaign Name
+                    </label>
+
+                    <input type="text"
+                        id="cloneCampaignName"
+                        name="cloneName"
+                        class="form-control"
+                        maxlength="150"
+                        required
+                        th:value="${cloneName != null
+                            ? cloneName
+                            : suggestedCloneName}">
+
+                    <div class="form-text">
+                        You can change this name again after cloning.
+                    </div>
+
+                </div>
+
+                <!-- Actions -->
+
+                <div class="rpgm-clone-dialog-actions">
+
+                    <button type="button"
+                            id="cancelCloneCampaignDialogButton"
+                            class="btn btn-outline-secondary">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn rpgm-btn-confirm-clone">
+
+                        <i class="bi bi-copy me-1"></i>
+                        Clone Campaign
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+            <!-- ================================================= -->
+            <!-- Campaign Image Manager Dialog                  -->
+            <!-- ================================================= -->
+
+            <dialog
+                th:if="${canManageCampaign and !campaign.isDeleted}"
+                id="heroImageDialog"
+                class="rpgm-clone-dialog rpgm-image-manager-dialog"
+                aria-labelledby="heroImageDialogTitle"
+                th:attr="data-crop-url=@{/api/images/campaigns/{id}/crop(id=${campaign.campaignId})},
+                         data-csrf-token=${_csrf.token},
+                         data-csrf-header=${_csrf.headerName}"
+            >
+
+                <!-- Dialog Header -->
+                <div class="rpgm-clone-dialog-header">
+
+                    <div>
+                        <p class="rpgm-clone-dialog-eyebrow">
+                            Campaign Image
+                        </p>
+
+                        <h2 id="heroImageDialogTitle">
+                            Manage Hero Image
+                        </h2>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="closeHeroImageDialogButton"
+                        class="rpgm-clone-dialog-close"
+                        aria-label="Close Image Manager"
+                    >
+
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+
+                    </button>
+
+                </div>
+
+                <!-- Image Workspace -->
+                <div class="rpgm-image-manager-body">
+
+                    <p class="rpgm-image-manager-label">
+                        Current Hero Image
+                    </p>
+
+                    <div class="rpgm-image-manager-preview">
+
+                        <!-- Original image for interactive cropping -->
+                        <img
+                            th:if="${campaignImage != null}"
+                            id="heroCropImage"
+                            th:src="${campaignImage.imageUrl}"
+                            crossorigin="anonymous"
+                            alt="Game System image cropping workspace"
+                        >
+
+
+                        <div th:if="${campaignImage == null}" class="rpgm-image-manager-empty">
+
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                            <span>No Image Selected</span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- =====================================================
+                        Hero Image Crop Controls
+                        ===================================================== -->
+
+                    <div class="rpgm-image-crop-controls"
+                        th:if="${campaignImage != null}">
+
+                        <div class="rpgm-image-crop-buttons">
+
+                            <!-- Zoom Out -->
+                            <button type="button"
+                                    id="heroCropZoomOut"
+                                    class="btn btn-outline-secondary"
+                                    title="Zoom Out">
+
+                                <i class="bi bi-zoom-out me-1"></i>
+                                Zoom Out
+
+                            </button>
+
+                            <!-- Zoom In -->
+                            <button type="button"
+                                    id="heroCropZoomIn"
+                                    class="btn btn-outline-secondary"
+                                    title="Zoom In">
+
+                                <i class="bi bi-zoom-in me-1"></i>
+                                Zoom In
+
+                            </button>
+
+                            <!-- Reset Crop -->
+                            <button type="button"
+                                    id="heroCropReset"
+                                    class="btn btn-outline-secondary"
+                                    title="Reset Crop">
+
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Reset
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <p class="rpgm-image-manager-help">
+                        Drag the image or use the zoom controls to select a 5:2 hero crop.
+                        Saving updates the displayed crop without replacing the original image.
+                    </p>
+
+                    <p id="heroCropError"
+                       class="alert alert-danger mt-3"
+                       role="alert"
+                       hidden></p>
+
+                    <!-- Dialog Actions -->
+                    <div class="rpgm-clone-dialog-actions">
+
+                        <button type="button" id="cancelHeroImageDialogButton" class="btn btn-outline-secondary">
+                            Cancel
+                        </button>
+
+                        <button type="button"
+                                id="saveHeroCropButton"
+                                class="btn rpgm-btn-confirm-clone"
+                                th:disabled="${campaignImage == null}">
+                            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                            Save Changes
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </dialog>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+        <script>
+
+            // =========================================================
+            // Clone Campaign Dialog
+            // =========================================================
+
+            document.addEventListener("DOMContentLoaded", function () {
+
+                const cloneButton =
+                        document.getElementById("cloneCampaignButton");
+
+                const cloneDialog =
+                        document.getElementById("cloneCampaignDialog");
+
+                const closeButton =
+                        document.getElementById(
+                                "closeCloneCampaignDialogButton");
+
+                const cancelButton =
+                        document.getElementById(
+                                "cancelCloneCampaignDialogButton");
+
+                const cloneName =
+                        document.getElementById("cloneCampaignName");
+
+                if (!cloneDialog) {
+                    return;
+                }
+
+                function openCloneDialog() {
+
+                    cloneDialog.showModal();
+
+                    if (cloneName) {
+
+                        requestAnimationFrame(function () {
+                            cloneName.focus();
+                            cloneName.select();
+                        });
+                    }
+                }
+
+                function closeCloneDialog() {
+                    cloneDialog.close();
+                }
+
+                if (cloneButton) {
+                    cloneButton.addEventListener(
+                            "click",
+                            openCloneDialog);
+                }
+
+                if (closeButton) {
+                    closeButton.addEventListener(
+                            "click",
+                            closeCloneDialog);
+                }
+
+                if (cancelButton) {
+                    cancelButton.addEventListener(
+                            "click",
+                            closeCloneDialog);
+                }
+
+                // Reopen after a validation error.
+                if (cloneDialog.dataset.openOnLoad === "true") {
+                    openCloneDialog();
+                }
+
+            });
+
+        </script>
+
+            <script>
+                // =========================================================
+                // Campaign Hero Image Manager
+                // =========================================================
+
+                document.addEventListener("DOMContentLoaded", function () {
+                    const editButton = document.getElementById("editHeroImageButton");
+
+                    const imageDialog = document.getElementById("heroImageDialog");
+
+                    const closeButton = document.getElementById("closeHeroImageDialogButton");
+
+                    const cancelButton = document.getElementById("cancelHeroImageDialogButton");
+
+                    const cropImage = document.getElementById("heroCropImage");
+                    const saveButton = document.getElementById("saveHeroCropButton");
+                    const errorMessage = document.getElementById("heroCropError");
+
+                    let cropper = null;
+                    let saving = false;
+
+                    // Crop controls for the existing hero image.
+                    const zoomOutButton = document.getElementById("heroCropZoomOut");
+                    const zoomInButton = document.getElementById("heroCropZoomIn");
+                    const resetButton = document.getElementById("heroCropReset");
+
+                    if (!editButton || !imageDialog) {
+                        return;
+                    }
+
+                    /**
+                     * Initializes cropping for the existing hero image.
+                     *
+                     * The cropping rectangle uses a fixed 5:2 aspect ratio.
+                     * Users can reposition the image within that rectangle.
+                     */
+                    function initializeCropper() {
+                        if (!cropImage || typeof Cropper === "undefined") {
+                            return;
+                        }
+
+                        // Avoid creating multiple Cropper instances.
+                        if (cropper) {
+                            cropper.destroy();
+                            cropper = null;
+                        }
+
+                        cropper = new Cropper(cropImage, {
+                            aspectRatio: 5 / 2,
+
+                            viewMode: 3,
+
+                            dragMode: "move",
+
+                            autoCropArea: 1,
+
+                            movable: true,
+
+                            zoomable: true,
+
+                            scalable: false,
+
+                            rotatable: false,
+
+                            cropBoxMovable: false,
+
+                            cropBoxResizable: false,
+
+                            background: false,
+
+                            responsive: true,
+                        });
+                    }
+
+                    /**
+                     * Opens the Image Manager and initializes cropping
+                     * after the dialog is visible.
+                     */
+                    function openImageManager() {
+                        if (errorMessage) {
+                            errorMessage.hidden = true;
+                            errorMessage.textContent = "";
+                        }
+                        imageDialog.showModal();
+
+                        if (!cropImage) {
+                            return;
+                        }
+
+                        if (cropImage.complete && cropImage.naturalWidth > 0) {
+                            initializeCropper();
+                        } else {
+                            cropImage.addEventListener("load", initializeCropper, {
+                                once: true,
+                            });
+                        }
+                    }
+
+                    /**
+                     * Closes the dialog without saving crop changes.
+                     */
+                    function closeImageManager() {
+                        if (!saving) {
+                            imageDialog.close();
+                        }
+                    }
+
+                    /**
+                     * Persists the selected crop for the existing Cloudinary asset.
+                     * The server enforces authorization and image-boundary validation.
+                     */
+                    async function saveHeroCrop() {
+                        if (!cropper || saving || !saveButton) {
+                            return;
+                        }
+
+                        const data = cropper.getData(true);
+                        const coordinates = [data.x, data.y, data.width, data.height];
+                        if (coordinates.some(value => !Number.isFinite(value))
+                                || data.width <= 0 || data.height <= 0) {
+                            showCropError("Select a valid crop before saving.");
+                            return;
+                        }
+
+                        const url = imageDialog.dataset.cropUrl;
+                        const csrfToken = imageDialog.dataset.csrfToken;
+                        const csrfHeader = imageDialog.dataset.csrfHeader;
+                        if (!url || !csrfToken || !csrfHeader) {
+                            showCropError("The crop request could not be initialized. Reload and try again.");
+                            return;
+                        }
+
+                        saving = true;
+                        saveButton.disabled = true;
+                        saveButton.setAttribute("aria-busy", "true");
+                        if (errorMessage) {
+                            errorMessage.hidden = true;
+                            errorMessage.textContent = "";
+                        }
+
+                        try {
+                            const response = await fetch(url, {
+                                method: "POST",
+                                credentials: "same-origin",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "Accept": "application/json",
+                                    [csrfHeader]: csrfToken
+                                },
+                                body: JSON.stringify({
+                                    x: data.x,
+                                    y: data.y,
+                                    width: data.width,
+                                    height: data.height
+                                })
+                            });
+
+                            const result = await response.json().catch(() => ({}));
+                            if (!response.ok) {
+                                throw new Error(result.error ||
+                                    `Unable to save crop (HTTP ${response.status}).`);
+                            }
+
+                            // Reload so the hero requests Cloudinary's updated custom crop.
+                            window.location.reload();
+                        } catch (error) {
+                            showCropError(error.message || "Unable to save image crop.");
+                        } finally {
+                            saving = false;
+                            saveButton.disabled = false;
+                            saveButton.removeAttribute("aria-busy");
+                        }
+                    }
+
+                    function showCropError(message) {
+                        if (errorMessage) {
+                            errorMessage.textContent = message;
+                            errorMessage.hidden = false;
+                        }
+                    }
+
+                    // Open the Image Manager.
+                    editButton.addEventListener("click", openImageManager);
+
+                    // Close using the header button.
+                    closeButton.addEventListener("click", closeImageManager);
+
+                    // Cancel without saving.
+                    cancelButton.addEventListener("click", closeImageManager);
+                    if (saveButton) {
+                        saveButton.addEventListener("click", saveHeroCrop);
+                    }
+
+                    // Zoom the source image within the fixed 5:2 crop frame.
+                    if (zoomOutButton) {
+                        zoomOutButton.addEventListener("click", function () {
+                            if (cropper) {
+                                cropper.zoom(-0.1);
+                            }
+                        });
+                    }
+
+                    if (zoomInButton) {
+                        zoomInButton.addEventListener("click", function () {
+                            if (cropper) {
+                                cropper.zoom(0.1);
+                            }
+                        });
+                    }
+
+                    // Reset to Cropper's initial state (not a previously saved crop).
+                    if (resetButton) {
+                        resetButton.addEventListener("click", function () {
+                            if (cropper) {
+                                cropper.reset();
+                            }
+                        });
+                    }
+
+                    /**
+                     * Release Cropper resources whenever the dialog
+                     * closes, including when Escape is pressed.
+                     */
+                    imageDialog.addEventListener("cancel", function (event) {
+                        if (saving) {
+                            event.preventDefault();
+                        }
+                    });
+
+                    imageDialog.addEventListener("close", function () {
+                        if (cropper) {
+                            cropper.destroy();
+                            cropper = null;
+                        }
+                    });
+                });
+            </script>
+    </main>
+
+</body>
+
+</html>

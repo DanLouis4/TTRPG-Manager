@@ -1,285 +1,415 @@
 <!DOCTYPE html>
-<html lang="en"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layouts/defaultTemplate}">
+<html
+    lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layouts/defaultTemplate}"
+>
 
-<head>
+    <head>
 
-    <title th:text="${gameSystem.name} + ' | RPGM Workbench'">
-        Game System | RPGM Workbench
-    </title>
+        <title th:text="${gameSystem.name} + ' | RPGM Workbench'">
+            Game System | RPGM Workbench
+        </title>
 
-    <!-- Game System Module Styles -->
-    <th:block layout:fragment="styles">
+        <th:block layout:fragment="styles">
+            <link rel="stylesheet" th:href="@{/css/custom-game-systems.css}">
 
-        <link rel="stylesheet"
-              th:href="@{/css/custom-game-systems.css}">
-
-    </th:block>
-
-</head>
-
-
-<body>
-
-<main layout:fragment="content"
-      class="rpgm-system-profile flex-grow-1">
+            <!-- Cropper.js 1.6.2 Styles -->
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
 
 
-    <div class="container py-4">
+            <!-- Game System hero layout (scoped to this profile only). -->
+            <style>
+                .rpgm-system-profile .rpgm-profile-hero {
+                    position: relative;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: flex-end;
+                    min-height: clamp(360px, 38vw, 520px);
+                    isolation: isolate;
+                    border: 1px solid var(--rpgm-gold);
+                    border-bottom: 0;
+                    background: #100e12;
+                }
+
+                .rpgm-system-profile .rpgm-profile-hero > .rpgm-profile-banner {
+                    position: absolute;
+                    inset: 0;
+                    z-index: -2;
+                    width: 100%;
+                    height: 100%;
+                    aspect-ratio: auto;
+                    border: 0;
+                }
+
+                .rpgm-system-profile .rpgm-profile-hero::before {
+                    content: "";
+                    position: absolute;
+                    inset: 0;
+                    z-index: -1;
+                    pointer-events: none;
+                    background: linear-gradient(
+                        to bottom,
+                        rgba(7, 6, 10, 0.04) 0%,
+                        rgba(7, 6, 10, 0.22) 34%,
+                        rgba(7, 6, 10, 0.84) 82%,
+                        rgba(7, 6, 10, 0.93) 100%
+                    );
+                }
+
+                .rpgm-system-profile .rpgm-profile-hero > .rpgm-profile-heading {
+                    position: relative;
+                    z-index: 1;
+                    margin-top: auto;
+                    padding: 1.5rem 1.25rem 1.15rem;
+                }
+
+                .rpgm-system-profile .rpgm-profile-hero > .rpgm-profile-tabs {
+                    position: relative;
+                    z-index: 1;
+                    border-bottom: 0;
+                }
+
+                @media (max-width: 767.98px) {
+                    .rpgm-system-profile .rpgm-profile-hero {
+                        min-height: 440px;
+                    }
+
+                    .rpgm-system-profile .rpgm-profile-hero > .rpgm-profile-heading {
+                        gap: 1rem;
+                        padding: 1.25rem 1rem;
+                    }
+                }
+            </style>
+        </th:block>
+
+    </head>
+
+    <body>
+
+        <main layout:fragment="content" class="rpgm-system-profile flex-grow-1">
+
+            <div class="container py-4">
 
 
-        <!-- ===================================================== -->
-        <!-- Return Navigation                                     -->
-        <!-- ===================================================== -->
+                <!-- ===================================================== -->
+                <!-- Return Navigation                                     -->
+                <!-- ===================================================== -->
 
-        <a th:href="${returnUrl}"
-           class="rpgm-profile-back-link">
+                <a th:href="${returnUrl}" class="rpgm-profile-back-link">
 
-            <i class="bi bi-arrow-left"></i>
+                    <i class="bi bi-arrow-left"></i>
 
-            Back to previous page
+                    Back to previous page
 
-        </a>
+                </a>
 
-        <!-- ===================================================== -->
-        <!-- Game System Banner                                    -->
-        <!-- ===================================================== -->
+                <!-- Shared cinematic hero: banner, identity, actions, and tabs -->
+                <div class="rpgm-profile-hero">
 
-        <section class="rpgm-profile-banner">
 
-            <!-- Game System Image -->
-            <img th:if="${gameSystemImage != null}"
-                class="rpgm-profile-banner-image"
-                th:src="${#strings.replace(
+                    <!-- ===================================================== -->
+                    <!-- Game System Hero Image Management                     -->
+                    <!-- Visible only to users who can manage this system.     -->
+                    <!-- ===================================================== -->
+
+                    <button
+                        th:if="${canManage}"
+                        type="button"
+                        id="editHeroImageButton"
+                        class="rpgm-hero-image-edit"
+                        title="Manage Hero Image"
+                        aria-label="Manage Game System Hero Image"
+                    >
+
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+
+                    </button>
+
+                    <!-- ===================================================== -->
+                    <!-- Game System Banner                                    -->
+                    <!-- ===================================================== -->
+
+                    <th:block
+                        th:replace="~{fragments/profile/hero ::
+                profileBanner(
+                    ${gameSystem.name},
+                    'Game System',
+                    ${gameSystemImage != null
+                        ? #strings.replace(
                             gameSystemImage.imageUrl,
                             '/upload/',
                             '/upload/c_crop,g_custom/c_limit,w_1600/'
-                        )}"
-                th:alt="${gameSystem.name + ' banner'}">
+                        )
+                        : null}
+                )}"
+                    >
+                    </th:block>
 
 
-            <!-- No Image Placeholder -->
-            <div th:if="${gameSystemImage == null}"
-                class="rpgm-profile-banner-placeholder">
 
-                <i class="bi bi-image"></i>
+                    <!-- ===================================================== -->
+                    <!-- Game System Identity                                  -->
+                    <!-- ===================================================== -->
 
-                <span>
-                    Game System Banner
-                </span>
+                    <section class="rpgm-profile-heading">
 
-            </div>
+                        <div>
 
-</section>
+                            <!-- Shared Game System Identity -->
+                            <th:block
+                                th:replace="~{fragments/profile/identity ::
+                    profileIdentity(
+                        ${gameSystem.name},
+                        ${gameSystem.owner.username}
+                    )}"
+                            >
+                            </th:block>
 
+                            <!-- Cloned Game System Attribution -->
+                            <th:block
+                                th:replace="~{fragments/profile/attribution ::
+                    profileAttribution(
+                        ${sourceName},
+                        ${sourceUrl},
+                        ${sourceAddedBy}
+                    )}"
+                            >
+                            </th:block>
 
-        <!-- ===================================================== -->
-        <!-- Game System Identity                                  -->
-        <!-- ===================================================== -->
+                        </div>
 
-        <section class="rpgm-profile-heading">
-
-
-            <!-- System Name / Added By -->
-            <div>
-
-                <h1 th:text="${gameSystem.name}">
-                    Game System Name
-                </h1>
-
-
-                <p class="rpgm-profile-byline">
-
-                    Added by
-
-                    <span th:text="${gameSystem.owner.username}">
-                        Username
-                    </span>
-
-                </p>
-
-            </div>
+                        <!-- Game System Owner Actions -->
+                        <div th:if="${canManage or canClone}" class="rpgm-profile-owner-actions">
 
 
-            <!-- Game System Owner Actions -->
-            <div th:if="${canManage or canClone}"
-                class="rpgm-profile-owner-actions">
-
-
-                <!-- Edit Basic Game System Information -->
-                <a th:if="${canManage}"
-                th:href="@{/systems/{id}/edit(
+                            <!-- Edit Basic Game System Information -->
+                            <a
+                                th:if="${canManage}"
+                                th:href="@{/systems/{id}/edit(
                         id=${gameSystem.gameSystemId},
                         returnUrl=${currentUrl})}"
-                class="btn rpgm-btn-edit"
-                title="Edit Game System Basics">
+                                class="btn rpgm-btn-edit"
+                                title="Edit Game System Basics"
+                            >
 
-                    <i class="bi bi-pencil-square me-1"></i>
-                    Edit Basics
+                                <i class="bi bi-pencil-square me-1"></i>
+                                Edit Basics
 
-                </a>
+                            </a>
 
 
-                <!-- Begin / Resume System Configuration -->
-                <a th:if="${canManage}"
-                th:href="@{/systems/{id}/terms(
+                            <!-- Begin / Resume System Configuration -->
+                            <a
+                                th:if="${canManage}"
+                                th:href="@{/systems/{id}/terms(
                         id=${gameSystem.gameSystemId},
                         returnUrl=${returnUrl})}"
-                class="btn rpgm-btn-configure"
-                title="Configure Game System">
+                                class="btn rpgm-btn-configure"
+                                title="Configure Game System"
+                            >
 
-                    <i class="bi bi-gear me-1"></i>
-                    Configure System
+                                <i class="bi bi-gear me-1"></i>
+                                Configure System
 
-                </a>
+                            </a>
 
-                <!-- Clone Game System -->
-                <button th:if="${canClone}"
-                        type="button"
-                        id="cloneSystemButton"
-                        class="btn rpgm-btn-clone"
-                        title="Clone Game System">
+                            <!-- Clone Game System -->
+                            <button
+                                th:if="${canClone}"
+                                type="button"
+                                id="cloneSystemButton"
+                                class="btn rpgm-btn-clone"
+                                title="Clone Game System"
+                            >
 
-                    <i class="bi bi-copy me-1"></i>
-                    Clone System
+                                <i class="bi bi-copy me-1"></i>
+                                Clone System
 
-                </button>
+                            </button>
 
-            </div>
-
-
-        </section>
-
-
-        <!-- ===================================================== -->
-        <!-- Game System Profile Tabs                              -->
-        <!-- ===================================================== -->
-
-        <nav class="rpgm-profile-tabs">
-
-            <div class="nav nav-tabs"
-                 id="gameSystemTabs"
-                 role="tablist">
+                        </div>
 
 
-                <!-- Overview -->
-                <button class="nav-link active"
-                        id="overview-tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#overview-pane"
-                        type="button"
-                        role="tab"
-                        aria-controls="overview-pane"
-                        aria-selected="true">
+                    </section>
 
-                    Overview
+                    <!-- ===================================================== -->
+                    <!-- Game System Creation Actions                           -->
+                    <!-- Display only for active, non-deleted Game Systems.    -->
+                    <!-- Separate from owner-specific management actions.      -->
+                    <!-- ===================================================== -->
+                    <div th:if="${gameSystem.active and !gameSystem.deleted}"
+                         class="d-flex flex-wrap justify-content-end gap-2 px-3 pb-3"
+                         style="position: relative; z-index: 1;">
 
-                </button>
+                        <a sec:authorize="hasAnyRole('ADMINISTRATOR', 'GAME_DESIGNER', 'GAME_MASTER')"
+                           th:href="@{/campaigns/create(gameSystemId=${gameSystem.gameSystemId})}"
+                           class="btn rpgm-btn-configure"
+                           title="Create Campaign using this Game System">
+                            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                            Create Campaign
+                        </a>
 
+                        <button type="button"
+                                class="btn rpgm-btn-clone"
+                                disabled
+                                title="Character Management is coming soon"
+                                aria-label="Create Character (Coming Soon)">
+                            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+                            Create Character (Coming Soon)
+                        </button>
 
-                <!-- Terminology -->
-                <button class="nav-link"
-                        id="terminology-tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#terminology-pane"
-                        type="button"
-                        role="tab"
-                        aria-controls="terminology-pane"
-                        aria-selected="false">
-
-                    Terminology
-
-                </button>
-
-
-                <!-- Options -->
-                <button class="nav-link"
-                        id="options-tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#options-pane"
-                        type="button"
-                        role="tab"
-                        aria-controls="options-pane"
-                        aria-selected="false">
-
-                    Options
-
-                </button>
+                    </div>
 
 
-                <!-- Stats -->
-                <button class="nav-link"
-                        id="stats-tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#stats-pane"
-                        type="button"
-                        role="tab"
-                        aria-controls="stats-pane"
-                        aria-selected="false">
+                    <!-- ===================================================== -->
+                    <!-- Game System Profile Tabs                              -->
+                    <!-- ===================================================== -->
 
-                    Stats
+                    <nav class="rpgm-profile-tabs">
 
-                </button>
+                        <div class="nav nav-tabs" id="gameSystemTabs" role="tablist">
 
 
-            </div>
+                            <!-- Overview -->
+                            <button
+                                class="nav-link active"
+                                id="overview-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#overview-pane"
+                                type="button"
+                                role="tab"
+                                aria-controls="overview-pane"
+                                aria-selected="true"
+                            >
 
-        </nav>
+                                Overview
+
+                            </button>
 
 
-        <!-- ===================================================== -->
-        <!-- Game System Tab Content                               -->
-        <!-- ===================================================== -->
+                            <!-- Terminology -->
+                            <button
+                                class="nav-link"
+                                id="terminology-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#terminology-pane"
+                                type="button"
+                                role="tab"
+                                aria-controls="terminology-pane"
+                                aria-selected="false"
+                            >
 
-        <section class="rpgm-profile-content">
+                                Terminology
 
-            <div class="tab-content"
-                 id="gameSystemTabContent">
+                            </button>
 
 
-                <!-- ================================================= -->
-                <!-- Overview / Basics                                  -->
-                <!-- ================================================= -->
+                            <!-- Options -->
+                            <button
+                                class="nav-link"
+                                id="options-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#options-pane"
+                                type="button"
+                                role="tab"
+                                aria-controls="options-pane"
+                                aria-selected="false"
+                            >
 
-                <div class="tab-pane fade show active"
-                     id="overview-pane"
-                     role="tabpanel"
-                     aria-labelledby="overview-tab"
-                     tabindex="0">
+                                Options
 
-                    <div th:replace="~{
+                            </button>
+
+
+                            <!-- Stats -->
+                            <button
+                                class="nav-link"
+                                id="stats-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#stats-pane"
+                                type="button"
+                                role="tab"
+                                aria-controls="stats-pane"
+                                aria-selected="false"
+                            >
+
+                                Stats
+
+                            </button>
+
+
+                        </div>
+
+                    </nav>
+
+
+                </div> <!-- /.rpgm-profile-hero -->
+
+
+                <!-- ===================================================== -->
+                <!-- Game System Tab Content                               -->
+                <!-- ===================================================== -->
+
+                <section class="rpgm-profile-content">
+
+                    <div class="tab-content" id="gameSystemTabContent">
+
+
+                        <!-- ================================================= -->
+                        <!-- Overview / Basics                                  -->
+                        <!-- ================================================= -->
+
+                        <div
+                            class="tab-pane fade show active"
+                            id="overview-pane"
+                            role="tabpanel"
+                            aria-labelledby="overview-tab"
+                            tabindex="0"
+                        >
+
+                            <div
+                                th:replace="~{
                         fragments/game-system/profile/overview
-                        :: overviewTab(${gameSystem})}"></div>
-                </div>
+                        :: overviewTab(${gameSystem})}"
+                            ></div>
+                        </div>
 
-                <!-- ================================================= -->
-                <!-- Terminology                                        -->
-                <!-- ================================================= -->
+                        <!-- ================================================= -->
+                        <!-- Terminology                                        -->
+                        <!-- ================================================= -->
 
-                <div class="tab-pane fade"
-                     id="terminology-pane"
-                     role="tabpanel"
-                     aria-labelledby="terminology-tab"
-                     tabindex="0">
+                        <div
+                            class="tab-pane fade"
+                            id="terminology-pane"
+                            role="tabpanel"
+                            aria-labelledby="terminology-tab"
+                            tabindex="0"
+                        >
 
-                    <div th:replace="~{
+                            <div
+                                th:replace="~{
                         fragments/game-system/profile/terminology
-                        :: terminologyTab(${gameSystem}, ${systemTerms}, ${canManage})}"></div>
-                </div>
+                        :: terminologyTab(${gameSystem}, ${systemTerms}, ${canManage})}"
+                            ></div>
+                        </div>
 
-                <!-- ================================================= -->
-                <!-- Options                                           -->
-                <!-- ================================================= -->
+                        <!-- ================================================= -->
+                        <!-- Options                                           -->
+                        <!-- ================================================= -->
 
-                <div class="tab-pane fade"
-                     id="options-pane"
-                     role="tabpanel"
-                     aria-labelledby="options-tab"
-                     tabindex="0">
-                     
-                    <div th:replace="~{
+                        <div
+                            class="tab-pane fade"
+                            id="options-pane"
+                            role="tabpanel"
+                            aria-labelledby="options-tab"
+                            tabindex="0"
+                        >
+
+                            <div
+                                th:replace="~{
                         fragments/game-system/profile/options
                         :: optionsTab(
                             ${gameSystem},
@@ -291,23 +421,21 @@
                             ${hasConfiguredOptions},
                             ${canManage}
                         )
-                    }">
-                    </div>
+                    }"
+                            >
+                            </div>
 
-                </div>
+                        </div>
 
 
-                <!-- ================================================= -->
-                <!-- Stats                                             -->
-                <!-- ================================================= -->
+                        <!-- ================================================= -->
+                        <!-- Stats                                             -->
+                        <!-- ================================================= -->
 
-                <div class="tab-pane fade"
-                     id="stats-pane"
-                     role="tabpanel"
-                     aria-labelledby="stats-tab"
-                     tabindex="0">
+                        <div class="tab-pane fade" id="stats-pane" role="tabpanel" aria-labelledby="stats-tab" tabindex="0">
 
-                    <div th:replace="~{
+                            <div
+                                th:replace="~{
                         fragments/game-system/profile/stats
                         :: statsTab(
                             ${gameSystem},
@@ -315,337 +443,687 @@
                             ${statDefinitionsByTerm},
                             ${canManage}
                         )
-                    }">
+                    }"
+                            >
+                            </div>
+
+                        </div>
+
+
                     </div>
+
+                </section>
+
+            </div>
+
+            <!-- ===================================================== -->
+            <!-- Clone Game System Dialog                              -->
+            <!-- ===================================================== -->
+
+            <dialog
+                th:if="${canClone}"
+                id="cloneSystemDialog"
+                class="rpgm-clone-dialog"
+                th:attr="data-open-on-load=${cloneError != null}"
+            >
+
+
+                <div class="rpgm-clone-dialog-header">
+
+                    <div>
+
+                        <p class="rpgm-clone-dialog-eyebrow">
+                            Create Independent Copy
+                        </p>
+
+                        <h2>Clone Game System</h2>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        id="closeCloneDialogButton"
+                        class="rpgm-clone-dialog-close"
+                        aria-label="Close Clone Dialog"
+                    >
+
+                        <i class="bi bi-x-lg"></i>
+
+                    </button>
 
                 </div>
 
 
-            </div>
-
-        </section>
-
-    </div>
-
-<!-- ===================================================== -->
-<!-- Clone Game System Dialog                              -->
-<!-- ===================================================== -->
-
-<dialog th:if="${canClone}"
-        id="cloneSystemDialog"
-        class="rpgm-clone-dialog"
-        th:attr="data-open-on-load=${cloneError != null}">
-
-
-    <div class="rpgm-clone-dialog-header">
-
-        <div>
-
-            <p class="rpgm-clone-dialog-eyebrow">
-                Create Independent Copy
-            </p>
-
-            <h2>Clone Game System</h2>
-
-        </div>
-
-
-        <button type="button"
-                id="closeCloneDialogButton"
-                class="rpgm-clone-dialog-close"
-                aria-label="Close Clone Dialog">
-
-            <i class="bi bi-x-lg"></i>
-
-        </button>
-
-    </div>
-
-
-    <form method="post"
-          th:action="@{/systems/{gameSystemId}/clone(
+                <form
+                    method="post"
+                    th:action="@{/systems/{gameSystemId}/clone(
                 gameSystemId=${gameSystem.gameSystemId}
-          )}">
+          )}"
+                >
 
 
-        <!-- Source Information -->
+                    <!-- Source Information -->
 
-        <div class="rpgm-clone-source">
+                    <div class="rpgm-clone-source">
 
-            <span class="rpgm-clone-source-label">
-                Source Game System
-            </span>
+                        <span class="rpgm-clone-source-label">
+                            Source Game System
+                        </span>
 
-            <strong th:text="${gameSystem.name}">
-                Spectre's Call
-            </strong>
-
-
-            <span class="rpgm-clone-source-added">
-
-                Added by
-
-                <strong th:text="${gameSystem.owner.username}">
-                    TestGD
-                </strong>
-
-            </span>
-
-        </div>
+                        <strong th:text="${gameSystem.name}">
+                            Game System Name
+                        </strong>
 
 
-        <!-- Clone Error -->
+                        <span class="rpgm-clone-source-added">
 
-        <div th:if="${cloneError != null}"
-             class="alert alert-danger mt-3"
-             role="alert">
+                            Added by
 
-            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong th:text="${gameSystem.owner.username}">
+                                Game System Owner
+                            </strong>
 
-            <span th:text="${cloneError}">
-                Game System could not be cloned.
-            </span>
+                        </span>
 
-        </div>
+                    </div>
 
 
-        <!-- Clone Explanation -->
+                    <!-- Clone Error -->
 
-        <div class="rpgm-clone-dialog-description">
+                    <div th:if="${cloneError != null}" class="alert alert-danger mt-3" role="alert">
 
-            <p>
-                Cloning creates an independent copy of this Game System
-                and its active Terminology, Options, and Stats.
-            </p>
+                        <i class="bi bi-exclamation-triangle me-2"></i>
 
-            <p>
-                Your copy will initially be
-                <strong>private</strong>
-                and
-                <strong>non-cloneable</strong>.
-                After cloning, you may configure and edit it like any
-                other Game System you own.
-            </p>
+                        <span th:text="${cloneError}">
+                            Game System could not be cloned.
+                        </span>
 
-        </div>
+                    </div>
 
 
-        <!-- Clone Name -->
+                    <!-- Clone Explanation -->
 
-        <div class="mb-4">
+                    <div class="rpgm-clone-dialog-description">
 
-            <label for="cloneName"
-                   class="form-label fw-semibold">
-                New Game System Name
-            </label>
+                        <p>
+                            Cloning creates an independent copy of this Game System
+                            and its active Terminology, Options, and Stats.
+                        </p>
 
-            <input type="text"
-                   id="cloneName"
-                   name="cloneName"
-                   class="form-control"
-                   maxlength="100"
-                   required
-                   th:value="${cloneName != null
+                        <p>
+                            Your copy will initially be
+                            <strong>private</strong>
+                            and
+                            <strong>non-cloneable</strong>.
+                            After cloning, you may configure and edit it like any
+                            other Game System you own.
+                        </p>
+
+                    </div>
+
+
+                    <!-- Clone Name -->
+
+                    <div class="mb-4">
+
+                        <label for="cloneName" class="form-label fw-semibold">
+                            New Game System Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="cloneName"
+                            name="cloneName"
+                            class="form-control"
+                            maxlength="100"
+                            required
+                            th:value="${cloneName != null
                         ? cloneName
-                        : suggestedCloneName}">
+                        : suggestedCloneName}"
+                        >
 
-            <div class="form-text">
-                You can change this name again after cloning.
-            </div>
+                        <div class="form-text">
+                            You can change this name again after cloning.
+                        </div>
 
-        </div>
-
-
-        <!-- Workflow Return -->
-
-        <input type="hidden"
-               name="returnUrl"
-               th:value="${currentUrl}">
+                    </div>
 
 
-        <!-- Actions -->
+                    <!-- Workflow Return -->
 
-        <div class="rpgm-clone-dialog-actions">
-
-            <button type="button"
-                    id="cancelCloneDialogButton"
-                    class="btn btn-outline-secondary">
-
-                Cancel
-
-            </button>
+                    <input type="hidden" name="returnUrl" th:value="${currentUrl}">
 
 
-            <button type="submit"
-                    class="btn rpgm-btn-confirm-clone">
+                    <!-- Actions -->
 
-                <i class="bi bi-copy me-1"></i>
-                Clone System
+                    <div class="rpgm-clone-dialog-actions">
 
-            </button>
+                        <button type="button" id="cancelCloneDialogButton" class="btn btn-outline-secondary">
 
-        </div>
+                            Cancel
 
-
-    </form>
-
-</dialog>
-
-<script>
-    
-    // ========================================================= -->
-    // Profile Tab / Anchor Navigation                           -->
-    // ========================================================= -->
+                        </button>
 
 
-    document.addEventListener("DOMContentLoaded", function () {
+                        <button type="submit" class="btn rpgm-btn-confirm-clone">
 
-        if (!window.location.hash
-                || typeof bootstrap === "undefined") {
+                            <i class="bi bi-copy me-1"></i>
+                            Clone System
 
-            return;
-        }
+                        </button>
 
-        const hash = window.location.hash;
-
-        const tabMap = {
-            "#overview-pane": "overview-tab",
-            "#terminology-pane": "terminology-tab",
-            "#options-pane": "options-tab",
-            "#stats-pane": "stats-tab"
-        };
+                    </div>
 
 
-        // Direct Profile Tab Link
+                </form>
 
-        if (tabMap[hash]) {
+            </dialog>
 
-            const tabTrigger = document.getElementById(tabMap[hash]);
+            <!-- ================================================= -->
+            <!-- Game System Image Manager Dialog                  -->
+            <!-- ================================================= -->
 
-            if (tabTrigger) {
-                bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
-            }
+            <dialog
+                th:if="${canManage}"
+                id="heroImageDialog"
+                class="rpgm-clone-dialog rpgm-image-manager-dialog"
+                aria-labelledby="heroImageDialogTitle"
+                th:attr="data-crop-url=@{/api/images/systems/{id}/crop(id=${gameSystem.gameSystemId})},
+                         data-csrf-token=${_csrf.token},
+                         data-csrf-header=${_csrf.headerName}"
+            >
 
-            return;
-        }
+                <!-- Dialog Header -->
+                <div class="rpgm-clone-dialog-header">
+
+                    <div>
+                        <p class="rpgm-clone-dialog-eyebrow">
+                            Game System Image
+                        </p>
+
+                        <h2 id="heroImageDialogTitle">
+                            Manage Hero Image
+                        </h2>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="closeHeroImageDialogButton"
+                        class="rpgm-clone-dialog-close"
+                        aria-label="Close Image Manager"
+                    >
+
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+
+                    </button>
+
+                </div>
+
+                <!-- Image Workspace -->
+                <div class="rpgm-image-manager-body">
+
+                    <p class="rpgm-image-manager-label">
+                        Current Hero Image
+                    </p>
+
+                    <div class="rpgm-image-manager-preview">
+
+                        <!-- Original image for interactive cropping -->
+                        <img
+                            th:if="${gameSystemImage != null}"
+                            id="heroCropImage"
+                            th:src="${gameSystemImage.imageUrl}"
+                            crossorigin="anonymous"
+                            alt="Game System image cropping workspace"
+                        >
 
 
-        // Specific Terminology Anchor
+                        <div th:if="${gameSystemImage == null}" class="rpgm-image-manager-empty">
 
-        const anchorId = decodeURIComponent(hash.substring(1));
-        const anchorTarget = document.getElementById(anchorId);
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                            <span>No Image Selected</span>
 
-        if (!anchorTarget
-                || !anchorTarget.closest("#terminology-pane")) {
+                        </div>
 
-            return;
-        }
+                    </div>
 
-        const terminologyTab = document.getElementById("terminology-tab");
+                    <!-- =====================================================
+                        Hero Image Crop Controls
+                        ===================================================== -->
 
-        if (!terminologyTab) {
-            return;
-        }
+                    <div class="rpgm-image-crop-controls"
+                        th:if="${gameSystemImage != null}">
 
-        terminologyTab.addEventListener(
-            "shown.bs.tab",
-            function () {
+                        <div class="rpgm-image-crop-buttons">
 
-                anchorTarget.scrollIntoView({
-                    block: "start"
+                            <!-- Zoom Out -->
+                            <button type="button"
+                                    id="heroCropZoomOut"
+                                    class="btn btn-outline-secondary"
+                                    title="Zoom Out">
+
+                                <i class="bi bi-zoom-out me-1"></i>
+                                Zoom Out
+
+                            </button>
+
+                            <!-- Zoom In -->
+                            <button type="button"
+                                    id="heroCropZoomIn"
+                                    class="btn btn-outline-secondary"
+                                    title="Zoom In">
+
+                                <i class="bi bi-zoom-in me-1"></i>
+                                Zoom In
+
+                            </button>
+
+                            <!-- Reset Crop -->
+                            <button type="button"
+                                    id="heroCropReset"
+                                    class="btn btn-outline-secondary"
+                                    title="Reset Crop">
+
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Reset
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <p class="rpgm-image-manager-help">
+                        Drag the image or use the zoom controls to select a 5:2 hero crop.
+                        Saving updates the displayed crop without replacing the original image.
+                    </p>
+
+                    <p id="heroCropError"
+                       class="alert alert-danger mt-3"
+                       role="alert"
+                       hidden></p>
+
+                    <!-- Dialog Actions -->
+                    <div class="rpgm-clone-dialog-actions">
+
+                        <button type="button" id="cancelHeroImageDialogButton" class="btn btn-outline-secondary">
+                            Cancel
+                        </button>
+
+                        <button type="button"
+                                id="saveHeroCropButton"
+                                class="btn rpgm-btn-confirm-clone"
+                                th:disabled="${gameSystemImage == null}">
+                            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                            Save Changes
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </dialog>
+
+            <!-- Cropper.js 1.6.2 Library -->
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+            <script>
+                // ========================================================= -->
+                // Profile Tab / Anchor Navigation                           -->
+                // ========================================================= -->
+
+                document.addEventListener("DOMContentLoaded", function () {
+                    if (!window.location.hash || typeof bootstrap === "undefined") {
+                        return;
+                    }
+
+                    const hash = window.location.hash;
+
+                    const tabMap = {
+                        "#overview-pane": "overview-tab",
+                        "#terminology-pane": "terminology-tab",
+                        "#options-pane": "options-tab",
+                        "#stats-pane": "stats-tab",
+                    };
+
+                    // Direct Profile Tab Link
+
+                    if (tabMap[hash]) {
+                        const tabTrigger = document.getElementById(tabMap[hash]);
+
+                        if (tabTrigger) {
+                            bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+                        }
+
+                        return;
+                    }
+
+                    // Specific Terminology Anchor
+
+                    const anchorId = decodeURIComponent(hash.substring(1));
+                    const anchorTarget = document.getElementById(anchorId);
+
+                    if (!anchorTarget || !anchorTarget.closest("#terminology-pane")) {
+                        return;
+                    }
+
+                    const terminologyTab = document.getElementById("terminology-tab");
+
+                    if (!terminologyTab) {
+                        return;
+                    }
+
+                    terminologyTab.addEventListener(
+                        "shown.bs.tab",
+                        function () {
+                            anchorTarget.scrollIntoView({
+                                block: "start",
+                            });
+                        },
+                        { once: true },
+                    );
+
+                    bootstrap.Tab.getOrCreateInstance(terminologyTab).show();
                 });
-            },
-            { once: true });
 
-        bootstrap.Tab.getOrCreateInstance(terminologyTab).show();
-    });
+                // =========================================================
+                // Clone Game System Dialog
+                // =========================================================
 
-    // =========================================================
-    // Clone Game System Dialog
-    // =========================================================
-    
-    document.addEventListener("DOMContentLoaded", function () {
+                document.addEventListener("DOMContentLoaded", function () {
+                    const cloneButton = document.getElementById("cloneSystemButton");
 
-        const cloneButton =
-                document.getElementById("cloneSystemButton");
+                    const cloneDialog = document.getElementById("cloneSystemDialog");
 
-        const cloneDialog =
-                document.getElementById("cloneSystemDialog");
+                    const closeButton = document.getElementById("closeCloneDialogButton");
 
-        const closeButton =
-                document.getElementById(
-                        "closeCloneDialogButton");
+                    const cancelButton = document.getElementById("cancelCloneDialogButton");
 
-        const cancelButton =
-                document.getElementById(
-                        "cancelCloneDialogButton");
+                    const cloneName = document.getElementById("cloneName");
 
-        const cloneName =
-                document.getElementById("cloneName");
+                    if (!cloneDialog) {
+                        return;
+                    }
 
+                    function openCloneDialog() {
+                        cloneDialog.showModal();
 
-        if (!cloneDialog) {
-            return;
-        }
+                        if (cloneName) {
+                            requestAnimationFrame(function () {
+                                cloneName.focus();
+                                cloneName.select();
+                            });
+                        }
+                    }
 
+                    function closeCloneDialog() {
+                        cloneDialog.close();
+                    }
 
-        function openCloneDialog() {
+                    if (cloneButton) {
+                        cloneButton.addEventListener("click", openCloneDialog);
+                    }
 
-            cloneDialog.showModal();
+                    if (closeButton) {
+                        closeButton.addEventListener("click", closeCloneDialog);
+                    }
 
-            if (cloneName) {
+                    if (cancelButton) {
+                        cancelButton.addEventListener("click", closeCloneDialog);
+                    }
 
-                requestAnimationFrame(function () {
-
-                    cloneName.focus();
-                    cloneName.select();
+                    /*
+                     * Reopen the dialog automatically when the clone
+                     * request returned with a validation or cloning error.
+                     */
+                    if (cloneDialog.dataset.openOnLoad === "true") {
+                        openCloneDialog();
+                    }
                 });
-            }
-        }
+            </script>
+
+            <script>
+                // =========================================================
+                // Game System Hero Image Manager
+                // =========================================================
+
+                document.addEventListener("DOMContentLoaded", function () {
+                    const editButton = document.getElementById("editHeroImageButton");
+
+                    const imageDialog = document.getElementById("heroImageDialog");
+
+                    const closeButton = document.getElementById("closeHeroImageDialogButton");
+
+                    const cancelButton = document.getElementById("cancelHeroImageDialogButton");
+
+                    const cropImage = document.getElementById("heroCropImage");
+                    const saveButton = document.getElementById("saveHeroCropButton");
+                    const errorMessage = document.getElementById("heroCropError");
+
+                    let cropper = null;
+                    let saving = false;
+
+                    // Crop controls for the existing hero image.
+                    const zoomOutButton = document.getElementById("heroCropZoomOut");
+                    const zoomInButton = document.getElementById("heroCropZoomIn");
+                    const resetButton = document.getElementById("heroCropReset");
+
+                    if (!editButton || !imageDialog) {
+                        return;
+                    }
+
+                    /**
+                     * Initializes cropping for the existing hero image.
+                     *
+                     * The cropping rectangle uses a fixed 5:2 aspect ratio.
+                     * Users can reposition the image within that rectangle.
+                     */
+                    function initializeCropper() {
+                        if (!cropImage || typeof Cropper === "undefined") {
+                            return;
+                        }
+
+                        // Avoid creating multiple Cropper instances.
+                        if (cropper) {
+                            cropper.destroy();
+                            cropper = null;
+                        }
+
+                        cropper = new Cropper(cropImage, {
+                            aspectRatio: 5 / 2,
+
+                            viewMode: 3,
+
+                            dragMode: "move",
+
+                            autoCropArea: 1,
+
+                            movable: true,
+
+                            zoomable: true,
+
+                            scalable: false,
+
+                            rotatable: false,
+
+                            cropBoxMovable: false,
+
+                            cropBoxResizable: false,
+
+                            background: false,
+
+                            responsive: true,
+                        });
+                    }
+
+                    /**
+                     * Opens the Image Manager and initializes cropping
+                     * after the dialog is visible.
+                     */
+                    function openImageManager() {
+                        if (errorMessage) {
+                            errorMessage.hidden = true;
+                            errorMessage.textContent = "";
+                        }
+                        imageDialog.showModal();
+
+                        if (!cropImage) {
+                            return;
+                        }
+
+                        if (cropImage.complete && cropImage.naturalWidth > 0) {
+                            initializeCropper();
+                        } else {
+                            cropImage.addEventListener("load", initializeCropper, {
+                                once: true,
+                            });
+                        }
+                    }
+
+                    /**
+                     * Closes the dialog without saving crop changes.
+                     */
+                    function closeImageManager() {
+                        if (!saving) {
+                            imageDialog.close();
+                        }
+                    }
+
+                    /**
+                     * Persists the selected crop for the existing Cloudinary asset.
+                     * The server enforces authorization and image-boundary validation.
+                     */
+                    async function saveHeroCrop() {
+                        if (!cropper || saving || !saveButton) {
+                            return;
+                        }
+
+                        const data = cropper.getData(true);
+                        const coordinates = [data.x, data.y, data.width, data.height];
+                        if (coordinates.some(value => !Number.isFinite(value))
+                                || data.width <= 0 || data.height <= 0) {
+                            showCropError("Select a valid crop before saving.");
+                            return;
+                        }
+
+                        const url = imageDialog.dataset.cropUrl;
+                        const csrfToken = imageDialog.dataset.csrfToken;
+                        const csrfHeader = imageDialog.dataset.csrfHeader;
+                        if (!url || !csrfToken || !csrfHeader) {
+                            showCropError("The crop request could not be initialized. Reload and try again.");
+                            return;
+                        }
+
+                        saving = true;
+                        saveButton.disabled = true;
+                        saveButton.setAttribute("aria-busy", "true");
+                        if (errorMessage) {
+                            errorMessage.hidden = true;
+                            errorMessage.textContent = "";
+                        }
+
+                        try {
+                            const response = await fetch(url, {
+                                method: "POST",
+                                credentials: "same-origin",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "Accept": "application/json",
+                                    [csrfHeader]: csrfToken
+                                },
+                                body: JSON.stringify({
+                                    x: data.x,
+                                    y: data.y,
+                                    width: data.width,
+                                    height: data.height
+                                })
+                            });
+
+                            const result = await response.json().catch(() => ({}));
+                            if (!response.ok) {
+                                throw new Error(result.error ||
+                                    `Unable to save crop (HTTP ${response.status}).`);
+                            }
+
+                            // Reload so the hero requests Cloudinary's updated custom crop.
+                            window.location.reload();
+                        } catch (error) {
+                            showCropError(error.message || "Unable to save image crop.");
+                        } finally {
+                            saving = false;
+                            saveButton.disabled = false;
+                            saveButton.removeAttribute("aria-busy");
+                        }
+                    }
+
+                    function showCropError(message) {
+                        if (errorMessage) {
+                            errorMessage.textContent = message;
+                            errorMessage.hidden = false;
+                        }
+                    }
+
+                    // Open the Image Manager.
+                    editButton.addEventListener("click", openImageManager);
+
+                    // Close using the header button.
+                    closeButton.addEventListener("click", closeImageManager);
+
+                    // Cancel without saving.
+                    cancelButton.addEventListener("click", closeImageManager);
+                    if (saveButton) {
+                        saveButton.addEventListener("click", saveHeroCrop);
+                    }
+
+                    // Zoom the source image within the fixed 5:2 crop frame.
+                    if (zoomOutButton) {
+                        zoomOutButton.addEventListener("click", function () {
+                            if (cropper) {
+                                cropper.zoom(-0.1);
+                            }
+                        });
+                    }
+
+                    if (zoomInButton) {
+                        zoomInButton.addEventListener("click", function () {
+                            if (cropper) {
+                                cropper.zoom(0.1);
+                            }
+                        });
+                    }
+
+                    // Reset to Cropper's initial state (not a previously saved crop).
+                    if (resetButton) {
+                        resetButton.addEventListener("click", function () {
+                            if (cropper) {
+                                cropper.reset();
+                            }
+                        });
+                    }
+
+                    /**
+                     * Release Cropper resources whenever the dialog
+                     * closes, including when Escape is pressed.
+                     */
+                    imageDialog.addEventListener("cancel", function (event) {
+                        if (saving) {
+                            event.preventDefault();
+                        }
+                    });
+
+                    imageDialog.addEventListener("close", function () {
+                        if (cropper) {
+                            cropper.destroy();
+                            cropper = null;
+                        }
+                    });
+                });
+            </script>
 
 
-        function closeCloneDialog() {
-            cloneDialog.close();
-        }
+        </main>
 
+    </body>
 
-        if (cloneButton) {
-
-            cloneButton.addEventListener(
-                    "click",
-                    openCloneDialog);
-        }
-
-
-        if (closeButton) {
-
-            closeButton.addEventListener(
-                    "click",
-                    closeCloneDialog);
-        }
-
-
-        if (cancelButton) {
-
-            cancelButton.addEventListener(
-                    "click",
-                    closeCloneDialog);
-        }
-
-
-        /*
-         * Reopen the dialog automatically when the clone
-         * request returned with a validation or cloning error.
-         */
-        if (cloneDialog.dataset.openOnLoad === "true") {
-            openCloneDialog();
-        }
-
-    });
-
-</script>
-
-</main>
-
-</body>
 </html>

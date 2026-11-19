@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <!-- =====================================================
+         Shared Record Profile Identity
+         Used by Game Systems and Campaigns
+         ===================================================== -->
+
+    <th:block th:fragment="profileIdentity(recordName, ownerName)">
+
+        <!-- Record Name -->
+        <h1 th:text="${recordName}">
+            Record Name
+        </h1>
+
+        <!-- Record Owner -->
+        <p class="rpgm-profile-byline">
+
+            Added by
+
+            <span th:text="${ownerName}">
+                Username
+            </span>
+
+        </p>
+
+    </th:block>
+
+</body>
+</html>

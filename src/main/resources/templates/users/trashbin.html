@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/defaultTemplate}">
+
+<head>
+    <title>Trash Bin</title>
+
+    <!-- Reuse the Dashboard gradient, typography, and section structure. -->
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/custom_dashboard.css}">
+        <link rel="stylesheet" th:href="@{/css/custom_trashbin.css}">
+    </th:block>
+</head>
+
+<body>
+
+    <section layout:fragment="content" class="rpgm-dashboard rpgm-trashbin flex-grow-1">
+
+        <!-- ========================================================= -->
+        <!-- Trash Bin Header                                          -->
+        <!-- ========================================================= -->
+
+        <header class="rpgm-dashboard-header">
+            <div class="container text-center">
+                <p class="rpgm-dashboard-eyebrow mb-2">RPGM Workbench</p>
+                <h1 class="display-6 fw-bold mb-2">Trash Bin</h1>
+                <p class="rpgm-dashboard-welcome mb-0">
+                    Your deleted records are private and preserved until purged.
+                </p>
+                <a th:href="@{/dashboard}"
+                   class="btn rpgm-dashboard-show-more rpgm-trashbin-back mt-4">
+                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                    Return to Dashboard
+                </a>
+            </div>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- Trash Bin Feedback                                        -->
+        <!-- ========================================================= -->
+
+        <div class="container" th:if="${message != null}">
+            <div class="alert alert-success rpgm-dashboard-feedback" role="status">
+                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                <span th:text="${message}">Action completed successfully.</span>
+            </div>
+        </div>
+
+        <!-- Trash Bin Error Feedback -->
+        <div class="container" th:if="${error != null}">
+            <div class="alert alert-danger rpgm-dashboard-feedback"
+                role="alert">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"
+                aria-hidden="true"></i>
+
+                <span th:text="${error}">
+                    The requested operation could not be completed.
+                </span>
+
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- Game Systems: Owner-filtered deleted records              -->
+        <!-- ========================================================= -->
+
+        <section class="container rpgm-dashboard-section"
+                 aria-labelledby="trash-systems-title">
+            <div class="rpgm-dashboard-section-heading text-center">
+                <span class="rpgm-dashboard-section-icon" aria-hidden="true">
+                    <i class="bi bi-journal-bookmark"></i>
+                </span>
+                <h2 id="trash-systems-title" class="h4 text-uppercase mb-1">
+                    Game Systems
+                </h2>
+                <p class="rpgm-dashboard-subtitle fst-italic mb-0">
+                    Deleted Game Systems you own
+                </p>
+            </div>
+            <div th:if="${deletedGameSystems != null and !#lists.isEmpty(deletedGameSystems)}"
+                 class="table-responsive rpgm-trashbin-table-wrap">
+
+                <table class="table table-striped align-middle rpgm-trashbin-table">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Game System</th>
+                            <th scope="col">Deleted On</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="system : ${deletedGameSystems}">
+                            <td th:text="${system.gameSystemId}">22</td>
+                            <td>
+                                <strong th:text="${system.name}">Game System Name</strong>
+                            </td>
+                            <td th:text="${system.deletedAt != null
+                                    ? #temporals.format(system.deletedAt, 'MMM dd, yyyy')
+                                    : 'Not recorded'}">
+                                Nov 16, 2026
+                            </td>
+                            <td>
+                                <span class="rpgm-trashbin-status">Deleted</span>
+                            </td>
+                            <td>
+                                <!-- Review Game System (requires owner-only Review endpoint) -->
+                                <a th:href="@{/trashbin/systems/{id}(id=${system.gameSystemId})}"
+                                   class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-eye me-1"></i>
+                                    Review
+                                </a>
+
+                                <!-- Restore Game System (requires Game System service support) -->
+                                <form th:action="@{/trashbin/systems/{id}/restore(id=${system.gameSystemId})}"
+                                      method="post"
+                                      class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                        Restore
+                                    </button>
+                                </form>
+
+                                <!-- Purge Game System (requires Game System service support) -->
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger rpgm-open-purge-dialog"
+                                        th:attr="data-purge-url=@{/trashbin/systems/{id}/purge(id=${system.gameSystemId})},
+                                                 data-record-type='Game System',
+                                                 data-record-name=${system.name}">
+                                    <i class="bi bi-trash me-1"></i>
+                                    Purge
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${deletedGameSystems == null or #lists.isEmpty(deletedGameSystems)}"
+                 class="rpgm-trashbin-empty">
+                <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
+                <p class="mb-0">Game System Trash Bin is empty.</p>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- Campaigns: Owner-filtered deleted records                 -->
+        <!-- ========================================================= -->
+
+        <section class="container rpgm-dashboard-section"
+                 aria-labelledby="trash-campaigns-title">
+            <div class="rpgm-dashboard-section-heading text-center">
+                <span class="rpgm-dashboard-section-icon" aria-hidden="true">
+                    <i class="bi bi-map"></i>
+                </span>
+                <h2 id="trash-campaigns-title" class="h4 text-uppercase mb-1">
+                    Campaigns
+                </h2>
+                <p class="rpgm-dashboard-subtitle fst-italic mb-0">
+                    Deleted Campaigns you own
+                </p>
+            </div>
+
+            <div th:if="${deletedCampaigns != null and !#lists.isEmpty(deletedCampaigns)}"
+                 class="table-responsive rpgm-trashbin-table-wrap">
+
+                <table class="table table-striped align-middle rpgm-trashbin-table">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Campaign</th>
+                            <th scope="col">Game System</th>
+                            <th scope="col">Deleted On</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="campaign : ${deletedCampaigns}">
+                            <td th:text="${campaign.campaignId}">4</td>
+                            <td>
+                                <strong th:text="${campaign.name}">Campaign Name</strong>
+                            </td>
+                            <td>
+                                <span th:if="${campaign.gameSystem != null}"
+                                      th:text="${campaign.gameSystem.name}">
+                                    Game System
+                                </span>
+                                <span th:if="${campaign.gameSystem == null}"
+                                      class="rpgm-trashbin-unavailable">
+                                    Game System has been removed.
+                                </span>
+                            </td>
+                            <td th:text="${campaign.deletedAt != null
+                                    ? #temporals.format(campaign.deletedAt, 'MMM dd, yyyy')
+                                    : 'Not recorded'}">
+                                Nov 16, 2026
+                            </td>
+                            <td>
+                                <span class="rpgm-trashbin-status">Deleted</span>
+                            </td>
+                            <td>
+
+                                <!-- Review Campaign -->
+                                <a th:href="@{/trashbin/campaigns/{id}(id=${campaign.campaignId})}"
+                                    class="btn btn-sm btn-outline-success">
+
+                                    <i class="bi bi-eye me-1"></i>
+                                    Review
+
+                                </a>
+
+                                <!-- Restore Campaign -->
+                                <form th:action="@{/trashbin/campaigns/{id}/restore(
+                                                    id=${campaign.campaignId})}"
+                                    method="post"
+                                    class="d-inline">
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-primary">
+
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                        Restore
+
+                                    </button>
+
+                                </form>
+
+                                <!-- Purge Campaign -->
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger rpgm-open-purge-dialog"
+                                        th:attr="data-purge-url=@{/trashbin/campaigns/{id}/purge(id=${campaign.campaignId})},
+                                                data-record-type='Campaign',
+                                                data-record-name=${campaign.name}">
+
+                                    <i class="bi bi-trash me-1"></i>
+                                    Purge
+
+                                </button>
+
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${deletedCampaigns == null or #lists.isEmpty(deletedCampaigns)}"
+                 class="rpgm-trashbin-empty">
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                <p class="mb-0">No deleted Campaigns.</p>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- Characters: placeholder until module is implemented       -->
+        <!-- ========================================================= -->
+
+        <section class="container rpgm-dashboard-section"
+                 aria-labelledby="trash-characters-title">
+            <div class="rpgm-dashboard-section-heading text-center">
+                <span class="rpgm-dashboard-section-icon" aria-hidden="true">
+                    <i class="bi bi-person-badge"></i>
+                </span>
+                <h2 id="trash-characters-title" class="h4 text-uppercase mb-1">
+                    Characters
+                </h2>
+                <p class="rpgm-dashboard-subtitle fst-italic mb-0">
+                    Deleted Characters you own
+                </p>
+            </div>
+
+            <div class="rpgm-trashbin-empty">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                <p class="mb-0">Character Trash Bin support will be added with the Character module.</p>
+            </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- Shared Record Purge Confirmation Dialog                   -->
+        <!-- ========================================================= -->
+
+        <dialog id="purgeRecordDialog"
+                class="rpgm-purge-dialog">
+
+            <div class="rpgm-purge-dialog-header">
+
+                <h2 id="purgeDialogTitle">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Permanently Delete Record
+                </h2>
+
+            </div>
+
+            <form id="purgeRecordForm" method="post">
+
+                <p>
+                    You are about to permanently delete:
+                </p>
+
+                <p class="rpgm-purge-campaign-name"
+                id="purgeRecordName"></p>
+
+                <p id="purgeRecordDescription"></p>
+
+                <label for="purgeConfirmationPhrase"
+                    class="form-label">
+
+                    Enter <strong>PERMANENTLY DELETE</strong>
+                    to confirm:
+                </label>
+
+                <input type="text"
+                    id="purgeConfirmationPhrase"
+                    name="confirmationPhrase"
+                    class="form-control"
+                    autocomplete="off"
+                    required>
+
+                <!-- Spring Security CSRF -->
+                <input type="hidden"
+                    th:if="${_csrf != null}"
+                    th:name="${_csrf.parameterName}"
+                    th:value="${_csrf.token}">
+
+                <div class="rpgm-purge-dialog-actions">
+
+                    <button type="button"
+                            id="cancelPurgeRecord"
+                            class="btn btn-outline-secondary">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            id="confirmPurgeRecord"
+                            class="btn btn-danger"
+                            disabled>
+
+                        <i class="bi bi-trash me-1"></i>
+                        Permanently Delete
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+
+                // =====================================================
+                // Shared Record Purge Dialog
+                // =====================================================
+
+                const dialog =
+                        document.getElementById("purgeRecordDialog");
+
+                const form =
+                        document.getElementById("purgeRecordForm");
+
+                const title =
+                        document.getElementById("purgeDialogTitle");
+
+                const recordName =
+                        document.getElementById("purgeRecordName");
+
+                const description =
+                        document.getElementById("purgeRecordDescription");
+
+                const confirmation =
+                        document.getElementById("purgeConfirmationPhrase");
+
+                const confirmButton =
+                        document.getElementById("confirmPurgeRecord");
+
+                const cancelButton =
+                        document.getElementById("cancelPurgeRecord");
+
+                if (!dialog || !form) {
+                    return;
+                }
+
+                // -----------------------------------------------------
+                // Record-Specific Warning Messages
+                // -----------------------------------------------------
+
+                const purgeDescriptions = {
+
+                    "Campaign":
+                        "This operation cannot be undone. " +
+                        "The Campaign and its Sections will be " +
+                        "permanently removed. Characters themselves " +
+                        "will be preserved.",
+
+                    "Game System":
+                        "This operation cannot be undone. " +
+                        "The Game System and its system-specific " +
+                        "definitions will be permanently removed. " +
+                        "Associated Campaigns and Characters will " +
+                        "be preserved but will lose their Game " +
+                        "System association.",
+
+                    "Character":
+                        "This operation cannot be undone. " +
+                        "The Character and its associated profile, " +
+                        "statistics, options, and campaign associations " +
+                        "will be permanently removed. Campaigns and " +
+                        "Game Systems will be preserved."
+
+                };
+
+                // -----------------------------------------------------
+                // Open Confirmation Dialog
+                // -----------------------------------------------------
+
+                document.querySelectorAll(".rpgm-open-purge-dialog")
+                    .forEach(function (button) {
+
+                        button.addEventListener("click", function () {
+
+                            const purgeUrl = button.dataset.purgeUrl;
+                            const type = button.dataset.recordType;
+                            const name = button.dataset.recordName;
+
+                            // Reject incomplete or unsupported actions.
+                            if (!purgeUrl ||
+                                    !Object.hasOwn(purgeDescriptions, type)) {
+                                return;
+                            }
+
+                            // Assign the selected record's POST endpoint.
+                            form.action = purgeUrl;
+
+                            // Update displayed record information.
+                            title.textContent =
+                                    "Permanently Delete " + type;
+
+                            recordName.textContent = name;
+
+                            description.textContent =
+                                    purgeDescriptions[type];
+
+                            // Reset confirmation for every new operation.
+                            confirmation.value = "";
+                            confirmButton.disabled = true;
+
+                            dialog.showModal();
+                            confirmation.focus();
+                        });
+                    });
+
+                // -----------------------------------------------------
+                // Confirmation Validation
+                // -----------------------------------------------------
+
+                confirmation.addEventListener("input", function () {
+
+                    confirmButton.disabled =
+                            confirmation.value !== "PERMANENTLY DELETE";
+                });
+
+                // -----------------------------------------------------
+                // Cancel
+                // -----------------------------------------------------
+
+                cancelButton.addEventListener("click", function () {
+
+                    dialog.close();
+                });
+
+                // -----------------------------------------------------
+                // Form Submission
+                // -----------------------------------------------------
+
+                form.addEventListener("submit", function (event) {
+
+                    if (confirmation.value !== "PERMANENTLY DELETE") {
+
+                        event.preventDefault();
+                    }
+                });
+
+            });
+        </script>
+
+    </section>
+
+</body>
+</html>

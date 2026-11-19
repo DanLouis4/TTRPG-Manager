@@ -7,12 +7,17 @@
 
 <head>
     <title>Campaigns</title>
+
+    <!-- Reuse the established Game System gallery card design. -->
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/custom-game-systems.css}">
+        <link rel="stylesheet" th:href="@{/css/custom-campaigns.css}">
+    </th:block>
 </head>
 
 <body>
 
-    <section class="rpgm-index-page"
-            layout:fragment="content">
+    <section class="rpgm-index-page" layout:fragment="content">
 
         <!-- ========================================================= -->
         <!-- Full-Width Header                                         -->
@@ -62,7 +67,20 @@
 
         <section class="rpgm-gallery-content">
 
-            <!-- Page Feedback -->
+            <!-- Campaign Access Feedback -->
+            <div th:if="${message != null}"
+                class="alert alert-warning"
+                role="alert">
+
+                <i class="bi bi-exclamation-triangle me-2"></i>
+
+                <span th:text="${message}">
+                    Campaign unavailable.
+                </span>
+
+            </div>
+
+            <!-- Deletion Feedback -->
             <div th:if="${deletedCampaignName != null}"
                 class="alert alert-warning"
                 role="alert">
@@ -129,20 +147,18 @@
 
         </section>
 
+        <!-- ========================================================= -->
+        <!-- Gallery Records                                           -->
+        <!-- ========================================================= -->
 
-    <!-- ========================================================= -->
-    <!-- Gallery Records                                           -->
-    <!-- ========================================================= -->
+        <div class="container pb-5">
 
-    <div class="container pb-5">
-    <!-- Include Campaign Grid
-       
-        <div th:replace=
-            "~{fragments/campaign/grid :: campaignGrid(${campaigns})}">
+            <!-- Campaign gallery cards (Dashboard list remains unchanged). -->
+            <div th:replace="~{fragments/campaign/grid
+                     :: campaignGrid(${campaigns}, ${campaignImages})}">
+            </div>
+
         </div>
-
-    -->
-    </div>
 
     </section>
 

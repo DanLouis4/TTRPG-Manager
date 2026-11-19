@@ -1,0 +1,230 @@
+/* ================================================================
+   RPGM WORKBENCH - DASHBOARD
+   Page-specific styling for users/dashboard.html.
+   Uses palette variables defined in custom-main.css.
+   ================================================================ */
+
+/* ---------------------------------------------------------
+   Full-page gradient background
+   --------------------------------------------------------- */
+
+.rpgm-dashboard {
+    position: relative;
+    width: 100%;
+    min-height: 100%;
+    padding-bottom: 4rem;
+
+    background-color: var(--rpgm-navy);
+    background-image:
+        radial-gradient(ellipse 95% 28% at 50% 0%, rgba(83, 46, 28, 0.45), transparent 76%),
+        radial-gradient(ellipse 60% 38% at 92% 55%, rgba(45, 60, 88, 0.27), transparent 78%),
+        linear-gradient(180deg,
+            #08090e 0%,
+            #111b2c 22%,
+            #18263e 53%,
+            #111b2c 78%,
+            #08090e 100%);
+    color: var(--rpgm-cream);
+}
+
+/* ---------------------------------------------------------
+   Page heading
+   --------------------------------------------------------- */
+
+.rpgm-dashboard-header {
+    padding: 3rem 1rem 2.25rem;
+    border-bottom: 1px solid rgba(225, 160, 71, 0.22);
+    margin-bottom: 2rem;
+}
+
+.rpgm-dashboard-eyebrow {
+    font-family: var(--rpgm-font-heading);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--rpgm-copper);
+}
+
+.rpgm-dashboard h1,
+.rpgm-dashboard h2 {
+    color: var(--rpgm-gold-light);
+    font-family: var(--rpgm-font-heading);
+}
+
+.rpgm-dashboard h1 {
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.rpgm-dashboard-welcome {
+    color: var(--rpgm-parchment);
+    font-size: 1.25rem;
+}
+
+.rpgm-dashboard-welcome strong {
+    color: var(--rpgm-cream);
+}
+
+/* ---------------------------------------------------------
+   Feedback
+   --------------------------------------------------------- */
+
+.rpgm-dashboard-feedback {
+    margin-bottom: 2rem;
+    border-radius: 0.25rem;
+}
+
+/* ---------------------------------------------------------
+   Module sections
+   --------------------------------------------------------- */
+
+.rpgm-dashboard-section {
+    padding-top: 1.5rem;
+    padding-bottom: 2.75rem;
+    margin-bottom: 1rem;
+}
+
+.rpgm-dashboard-section + .rpgm-dashboard-section {
+    border-top: 1px solid rgba(225, 160, 71, 0.25);
+}
+
+.rpgm-dashboard-section-heading {
+    margin-bottom: 1.5rem;
+}
+
+.rpgm-dashboard-section-heading h2 {
+    font-size: 1.45rem;
+    letter-spacing: 0.065em;
+    margin-top: 0.55rem;
+}
+
+.rpgm-dashboard-section-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1px solid rgba(225, 160, 71, 0.48);
+    border-radius: 50%;
+    background: rgba(83, 46, 28, 0.18);
+    color: var(--rpgm-gold-light);
+    font-size: 1.15rem;
+}
+
+.rpgm-dashboard-subtitle {
+    color: var(--rpgm-parchment);
+    opacity: 0.9;
+    font-size: 1.08rem;
+}
+
+/* ---------------------------------------------------------
+   Existing shared table fragments
+   --------------------------------------------------------- */
+
+.rpgm-dashboard-table {
+    border: 1px solid rgba(225, 160, 71, 0.45);
+    background: rgba(10, 8, 11, 0.35);
+    box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+}
+
+.rpgm-dashboard-table .table-responsive {
+    margin-bottom: 0;
+}
+
+.rpgm-dashboard-table .table {
+    margin-bottom: 0;
+    font-size: 0.96rem;
+}
+
+.rpgm-dashboard-table .table thead th {
+    color: var(--rpgm-gold-light);
+    background: #18202c;
+    border-bottom: 1px solid rgba(225, 160, 71, 0.5);
+    font-family: var(--rpgm-font-heading);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rpgm-dashboard-table .table tbody td {
+    vertical-align: middle;
+}
+
+/* ---------------------------------------------------------
+   Module actions
+   --------------------------------------------------------- */
+
+.rpgm-dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1.15rem;
+}
+
+.rpgm-dashboard-actions-end {
+    justify-content: flex-end;
+}
+
+.rpgm-dashboard .rpgm-dashboard-show-more,
+.rpgm-dashboard .rpgm-dashboard-create {
+    border-radius: 0;
+    font-family: var(--rpgm-font-heading);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.55rem 0.9rem;
+    text-transform: uppercase;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.rpgm-dashboard .rpgm-dashboard-show-more {
+    border: 1px solid var(--rpgm-gold);
+    background: rgba(10, 8, 11, 0.18);
+    color: var(--rpgm-gold-light);
+}
+
+.rpgm-dashboard .rpgm-dashboard-show-more:hover,
+.rpgm-dashboard .rpgm-dashboard-show-more:focus-visible {
+    background: var(--rpgm-gold);
+    color: var(--rpgm-ink);
+}
+
+.rpgm-dashboard .rpgm-dashboard-create {
+    border: 1px solid var(--rpgm-copper);
+    background: var(--rpgm-brown);
+    color: var(--rpgm-cream);
+}
+
+.rpgm-dashboard .rpgm-dashboard-create:hover,
+.rpgm-dashboard .rpgm-dashboard-create:focus-visible {
+    border-color: var(--rpgm-gold);
+    background: var(--rpgm-copper);
+    color: #fff;
+}
+
+/* ---------------------------------------------------------
+   Responsive adjustments
+   --------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+    .rpgm-dashboard-header {
+        padding-top: 2.25rem;
+    }
+
+    .rpgm-dashboard-section {
+        padding-bottom: 2rem;
+    }
+
+    .rpgm-dashboard-actions,
+    .rpgm-dashboard-actions-end {
+        justify-content: stretch;
+    }
+
+    .rpgm-dashboard-actions > *,
+    .rpgm-dashboard-actions .btn {
+        width: 100%;
+        text-align: center;
+    }
+}

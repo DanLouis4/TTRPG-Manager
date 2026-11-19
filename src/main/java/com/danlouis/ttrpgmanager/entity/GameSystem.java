@@ -62,6 +62,9 @@ public class GameSystem {
 
     @Column(name = "is_public", nullable = false)
     private boolean isPublic = true;
+
+    @Column(name = "is_active", nullable = false)
+    private boolean isActive = true;
     
     @Column(name = "is_cloneable", nullable = false)
     private boolean cloneable = false;
@@ -84,6 +87,12 @@ public class GameSystem {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @Column(name = "is_deleted", nullable = false)
+    private boolean isDeleted = false;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     /**
      * Constructs an empty GameSystem instance for JPA.
@@ -290,6 +299,24 @@ public class GameSystem {
     }
 
     /**
+     * Indicates whether the game system is active.
+     *
+     * @return true when the game system is active; otherwise false
+     */
+    public boolean isActive() {
+        return isActive;
+    }
+
+    /**
+     * Sets the active status of the game system.
+     *
+     * @param isActive true to make the game system active
+     */
+    public void setActive(boolean isActive) {
+        this.isActive = isActive;
+    }
+
+    /**
      * Indicates whether other users may clone the game system.
      *
      * @return true when cloning is permitted; otherwise false
@@ -401,4 +428,41 @@ public class GameSystem {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    /**
+     * Indicates whether the game system has been deleted.
+     *
+     * @return true if the game system is deleted; otherwise false
+     */
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    /**
+     * Sets the deletion status of the game system.
+     *
+     * @param isDeleted true to mark the game system as deleted
+     */
+    public void setDeleted(boolean isDeleted) {
+        this.isDeleted = isDeleted;
+    }
+
+    /**
+     * Returns the date and time the game system was deleted.
+     *
+     * @return the deletion timestamp, or null if not deleted
+     */
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    /**
+     * Sets the game system deletion timestamp.
+     *
+     * @param deletedAt the deletion timestamp
+     */
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
 }

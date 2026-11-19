@@ -37,11 +37,12 @@
                 <th:block th:if="${campaigns != null
                                   and !#lists.isEmpty(campaigns)}">
 
-                    <tr th:each="campaign : ${campaigns}"
-                        th:replace="
+                    <th:block th:each="campaign : ${campaigns}">
+                        <tr th:replace="
                             ~{fragments/campaign/record
                             :: campaignRecord(${campaign})}">
-                    </tr>
+                        </tr>
+                    </th:block>
 
                 </th:block>
 

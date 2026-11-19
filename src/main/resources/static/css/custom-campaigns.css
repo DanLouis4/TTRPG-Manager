@@ -1,0 +1,31 @@
+/* Campaign image and profile styling, based on the stable Game System layout. */
+.rpgm-system-profile .rpgm-profile-hero {
+    position: relative; display: flex; flex-direction: column;
+    justify-content: flex-end; min-height: clamp(360px, 38vw, 520px);
+    isolation: isolate; border: 1px solid var(--rpgm-gold);
+    border-bottom: 0; background: #100e12;
+}
+.rpgm-system-profile .rpgm-profile-hero > .rpgm-profile-banner {
+    position: absolute; inset: 0; z-index: -2;
+    width: 100%; height: 100%; aspect-ratio: auto; border: 0;
+}
+.rpgm-system-profile .rpgm-profile-hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(7,6,10,.04) 0%,
+        rgba(7,6,10,.22) 34%, rgba(7,6,10,.84) 82%, rgba(7,6,10,.93) 100%);
+}
+.rpgm-system-profile .rpgm-profile-hero > .rpgm-profile-heading {
+    position: relative; z-index: 1; margin-top: auto; padding: 1.5rem 1.25rem 1.15rem;
+}
+.rpgm-system-profile .rpgm-profile-hero > .rpgm-profile-tabs {
+    position: relative; z-index: 1; border-bottom: 0;
+}
+.rpgm-campaign-create-character {
+    display: flex; justify-content: flex-end;
+    padding: 0 1.25rem 1rem; position: relative; z-index: 2;
+}
+.rpgm-campaign-create-character .btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width:767.98px) {
+    .rpgm-system-profile .rpgm-profile-hero { min-height: 440px; }
+    .rpgm-system-profile .rpgm-profile-hero > .rpgm-profile-heading { gap: 1rem; padding: 1.25rem 1rem; }
+}

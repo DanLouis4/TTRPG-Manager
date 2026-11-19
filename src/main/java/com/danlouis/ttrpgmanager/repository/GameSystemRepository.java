@@ -28,6 +28,26 @@ public interface GameSystemRepository
     List<GameSystem> findByOwnerOrderByUpdatedAtDesc(User owner);
 
     /**
+     * Returns non-deleted Game Systems owned by the specified user,
+     * ordered by their most recent modification.
+     *
+     * @param owner owner of the Game Systems
+     * @return non-deleted Game Systems
+     */
+    @EntityGraph(attributePaths = "owner")
+    List<GameSystem> findByOwnerAndIsDeletedFalseOrderByUpdatedAtDesc(User owner);
+
+    /**
+     * Returns soft-deleted Game Systems owned by the specified user,
+     * ordered by deletion date, newest first.
+     *
+     * @param owner owner of the Game Systems
+     * @return deleted Game Systems
+     */
+    @EntityGraph(attributePaths = "owner")
+    List<GameSystem> findByOwnerAndIsDeletedTrueOrderByDeletedAtDesc(User owner);
+
+    /**
      * Returns all publicly viewable game systems.
      *
      * @return public game systems ordered by name

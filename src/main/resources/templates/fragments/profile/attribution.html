@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <!-- =====================================================
+         Shared Record Profile Attribution
+         Used by Game Systems and Campaigns
+
+         Displays the immediate source of a cloned record.
+         "Added by" identifies a record contributor, not
+         the legal owner of its intellectual property.
+         ===================================================== -->
+
+    <th:block th:fragment="profileAttribution(sourceName, sourceUrl, addedBy)">
+
+        <p class="rpgm-profile-byline" th:if="${sourceName != null}">
+
+            <em>
+                Cloned from:
+
+                <!-- Accessible source record -->
+                <a th:if="${sourceUrl != null}" th:href="${sourceUrl}" th:text="${sourceName}" class="rpgm-gallery-hero-link">Source Record</a>
+
+                <!-- Source exists but is not linked -->
+                <span th:if="${sourceUrl == null}" th:text="${sourceName}">Source Record</span>
+
+                <th:block th:if="${addedBy != null}">, added by <span th:text="${addedBy}">Contributor</span></th:block>
+            </em>
+
+        </p>
+
+    </th:block>
+
+</body>
+</html>

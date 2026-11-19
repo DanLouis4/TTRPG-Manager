@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/defaultTemplate}">
+
+<head>
+
+    <title th:text="${formMode == 'edit'}
+            ? 'Edit Campaign Section | RPGM Workbench'
+            : 'Create Campaign Section | RPGM Workbench'">
+        Campaign Section | RPGM Workbench
+    </title>
+
+</head>
+
+<body>
+
+    <main layout:fragment="content"
+          class="rpgm-system-config-page flex-grow-1">
+
+        <div class="container py-4 rpgm-system-config">
+
+            <!-- ===================================================== -->
+            <!-- Section Form Heading                                  -->
+            <!-- ===================================================== -->
+
+            <header class="mb-4 rpgm-config-heading">
+
+                <p class="rpgm-config-eyebrow text-uppercase small mb-1">
+                    Campaign Sections
+                </p>
+
+                <h1 class="mt-2 mb-1"
+                    th:text="${formMode == 'edit'}
+                            ? 'Edit Section'
+                            : 'Create Section'">
+                    Create Section
+                </h1>
+
+                <p class="rpgm-config-intro">
+
+                    Add and organize information for
+
+                    <strong th:text="${campaign.name}">
+                        Campaign Name
+                    </strong>.
+
+                </p>
+
+            </header>
+
+            <!-- ===================================================== -->
+            <!-- Campaign Section Form                                 -->
+            <!-- ===================================================== -->
+
+            <div class="card">
+
+                <div class="card-header">
+                    Section Information
+                </div>
+
+                <div class="card-body">
+
+                    <form th:object="${campaignSectionForm}"
+                          th:action="${formMode == 'edit'}
+                              ? @{/campaigns/{campaignId}/sections/{sectionId}/edit(
+                                  campaignId=${campaign.campaignId},
+                                  sectionId=${sectionId})}
+                              : @{/campaigns/{campaignId}/sections/create(
+                                  campaignId=${campaign.campaignId})}"
+                          method="post">
+
+                        <!-- ========================================= -->
+                        <!-- Validation Errors                         -->
+                        <!-- ========================================= -->
+
+                        <div class="alert alert-danger"
+                             th:if="${#fields.hasGlobalErrors()}">
+
+                            <p th:each="error : ${#fields.globalErrors()}"
+                               th:text="${error}"
+                               class="mb-0">
+                                Validation error.
+                            </p>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- Section Title                             -->
+                        <!-- ========================================= -->
+
+                        <div class="mb-3">
+
+                            <label for="sectionTitle"
+                                   class="form-label fw-semibold">
+                                Section Title
+                            </label>
+
+                            <input type="text"
+                                   id="sectionTitle"
+                                   th:field="*{sectionTitle}"
+                                   th:errorclass="is-invalid"
+                                   class="form-control"
+                                   maxlength="150"
+                                   required
+                                   placeholder="Enter Section title">
+
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('sectionTitle')}"
+                                 th:errors="*{sectionTitle}">
+                            </div>
+
+                            <div class="form-text">
+                                This title will appear as a tab on the
+                                Campaign Profile.
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- Section Content                           -->
+                        <!-- ========================================= -->
+
+                        <div class="mb-3">
+
+                            <label for="content"
+                                   class="form-label fw-semibold">
+                                Content
+                            </label>
+
+                            <textarea id="content"
+                                      th:field="*{content}"
+                                      class="form-control"
+                                      rows="10"
+                                      placeholder="Enter Section content">
+                            </textarea>
+
+                            <div class="form-text">
+                                Describe the information contained
+                                within this Section.
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- Section Visibility                        -->
+                        <!-- ========================================= -->
+
+                        <div class="form-check form-switch mb-3">
+
+                            <input type="checkbox"
+                                   id="isPrivate"
+                                   th:field="*{isPrivate}"
+                                   class="form-check-input"
+                                   role="switch">
+
+                            <label for="isPrivate"
+                                   class="form-check-label">
+                                Private Section
+                            </label>
+
+                            <div class="form-text">
+                                Private Sections are visible only to
+                                the Campaign owner. They appear after
+                                all public Section tabs.
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- Display Order                             -->
+                        <!-- ========================================= -->
+
+                        <div class="mb-4">
+
+                            <label for="displayOrder"
+                                   class="form-label fw-semibold">
+                                Display Order
+                            </label>
+
+                            <input type="number"
+                                   id="displayOrder"
+                                   th:field="*{displayOrder}"
+                                   th:errorclass="is-invalid"
+                                   class="form-control"
+                                   min="0"
+                                   step="1"
+                                   required>
+
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('displayOrder')}"
+                                 th:errors="*{displayOrder}">
+                            </div>
+
+                            <div class="form-text">
+                                Sections are ordered by visibility first,
+                                then by this number. Lower numbers
+                                appear earlier.
+                            </div>
+
+                        </div>
+
+                        <!-- ========================================= -->
+                        <!-- Form Actions                              -->
+                        <!-- ========================================= -->
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a th:href="@{/campaigns/{campaignId}(
+                                    campaignId=${campaign.campaignId})}"
+                               class="btn btn-outline-secondary">
+
+                                Cancel
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-check-lg me-1"></i>
+
+                                <span th:text="${formMode == 'edit'}
+                                        ? 'Save Changes'
+                                        : 'Create Section'">
+                                    Create Section
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <!-- ===================================================== -->
+                    <!-- Campaign Section Deletion                             -->
+                    <!-- ===================================================== -->
+
+                    <div th:if="${formMode == 'edit'}"
+                        class="mt-4 pt-4 border-top">
+
+                        <h3 class="h5 text-danger mb-2">
+                            Delete Section
+                        </h3>
+
+                        <p class="mb-3">
+                            Permanently delete this Campaign Section.
+                            This action cannot be undone.
+                        </p>
+
+                        <!-- Deletion Confirmation Error -->
+
+                        <div th:if="${deleteError}"
+                            class="alert alert-danger"
+                            th:text="${deleteError}">
+                        </div>
+
+                        <form th:action="@{/campaigns/{campaignId}/sections/{sectionId}/delete(
+                                campaignId=${campaign.campaignId},
+                                sectionId=${sectionId})}"
+                            method="post">
+
+                            <div class="mb-3">
+
+                                <label for="confirmationPhrase"
+                                    class="form-label fw-semibold">
+
+                                    Type <strong>DELETE THIS SECTION</strong>
+                                    to confirm.
+
+                                </label>
+
+                                <input type="text"
+                                    id="confirmationPhrase"
+                                    name="confirmationPhrase"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    required>
+
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+
+                                    <i class="bi bi-trash me-1"></i>
+                                    Permanently Delete Section
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

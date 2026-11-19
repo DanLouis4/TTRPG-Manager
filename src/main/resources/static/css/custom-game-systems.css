@@ -29,10 +29,8 @@
     overflow: hidden;
 
     background-image:
-        linear-gradient(
-            rgba(255, 255, 252, 0.98),
-            rgba(250, 247, 235, 0.96)
-        ),
+        linear-gradient(rgba(255, 255, 252, 0.98),
+            rgba(250, 247, 235, 0.96)),
         url("../images/textures/parchment-grain.webp");
 
     background-repeat: repeat;
@@ -114,11 +112,9 @@
     justify-content: center;
 
     background-image:
-        radial-gradient(
-            circle at center,
+        radial-gradient(circle at center,
             rgba(70, 78, 93, 0.716),
-            rgba(10, 8, 11, 0.96)
-        ),
+            rgba(10, 8, 11, 0.96)),
         url("../images/textures/parchment-grain.webp");
 
     background-repeat:
@@ -154,11 +150,9 @@
     padding: 1rem 1.25rem;
 
     background:
-        linear-gradient(
-            135deg,
+        linear-gradient(135deg,
             rgba(18, 34, 61, 0.96),
-            rgba(10, 8, 11, 0.96)
-        );
+            rgba(10, 8, 11, 0.96));
 
     border-bottom: 1px solid var(--rpgm-gold);
 }
@@ -212,7 +206,7 @@
     font-size: 0.95rem;
 }
 
-.rpgm-game-systems-card-meta > div {
+.rpgm-game-systems-card-meta>div {
     display: flex;
     flex-direction: column;
 }
@@ -366,541 +360,6 @@
     }
 }
 
-/* =========================================================
-   GAME SYSTEM PROFILE
-   ========================================================= */
-
-.rpgm-system-profile {
-    width: 100%;
-    flex-grow: 1;
-
-    background-image:
-        linear-gradient(
-            rgba(10, 8, 11, 0.96),
-            rgba(18, 34, 61, 0.94)
-        ),
-        url("../images/textures/parchment-grain.webp");
-
-    background-repeat: repeat;
-    background-size: auto, 512px 512px;
-    background-blend-mode: multiply;
-
-    color: var(--rpgm-cream);
-}
-
-
-/* ---------------------------------------------------------
-   Return Link
-   --------------------------------------------------------- */
-
-.rpgm-profile-back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-
-    margin-bottom: 1rem;
-
-    color: var(--rpgm-gold-light);
-    font-family: "Cinzel", serif;
-    font-size: 0.9rem;
-
-    text-decoration: none;
-
-    transition:
-        color 0.18s ease,
-        transform 0.18s ease;
-}
-
-.rpgm-profile-back-link:hover {
-    color: var(--rpgm-gold);
-    transform: translateX(-2px);
-}
-
-
-/* ---------------------------------------------------------
-   Banner
-   --------------------------------------------------------- */
-
-.rpgm-profile-banner {
-    width: 100%;
-    aspect-ratio: 5 / 1;
-
-    border: 1px solid var(--rpgm-gold);
-
-    background:
-        radial-gradient(
-            circle at center,
-            rgba(83, 46, 28, 0.42),
-            rgba(10, 8, 11, 0.96)
-        );
-
-    overflow: hidden;
-}
-
-
-.rpgm-profile-banner-image {
-    display: block;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-}
-
-
-.rpgm-profile-banner-placeholder {
-    width: 100%;
-    height: 100%;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-
-    gap: 0.65rem;
-
-    color: var(--rpgm-gold-light);
-    opacity: 0.65;
-}
-
-.rpgm-profile-banner-placeholder i {
-    font-size: 3rem;
-}
-
-.rpgm-profile-banner-placeholder span {
-    font-family: "Cinzel", serif;
-    letter-spacing: 0.08em;
-}
-
-
-/* ---------------------------------------------------------
-   Identity / Owner Controls
-   --------------------------------------------------------- */
-
-.rpgm-profile-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 2rem;
-
-    padding: 1.75rem 0 1.25rem;
-}
-
-.rpgm-profile-heading h1 {
-    margin: 0;
-
-    color: var(--rpgm-gold-light);
-
-    font-family: "Cinzel", serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-
-    text-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.55);
-}
-
-.rpgm-profile-byline {
-    margin: 0.35rem 0 0;
-
-    color: rgba(255, 249, 232, 0.72);
-}
-
-.rpgm-profile-byline span {
-    color: var(--rpgm-cream);
-    font-weight: 600;
-}
-
-.rpgm-profile-owner-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-
-    gap: 0.75rem;
-}
-
-
-/* ---------------------------------------------------------
-   Profile Action Buttons
-   --------------------------------------------------------- */
-
-/* ------ Edit & Configure Buttons -------------- */
-.rpgm-btn-edit,
-.rpgm-btn-configure {
-    border-radius: 0;
-
-    font-family: "Cinzel", serif;
-    font-size: 0.85rem;
-    font-weight: 600;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease;
-}
-
-.rpgm-btn-edit {
-    border: 1px solid var(--rpgm-gold);
-
-    background: transparent;
-    color: var(--rpgm-gold-light);
-}
-
-.rpgm-btn-edit:hover {
-    border-color: var(--rpgm-gold-light);
-
-    background: var(--rpgm-gold);
-    color: var(--rpgm-ink);
-}
-
-.rpgm-btn-content-configure {
-    border: 1px solid var(--rpgm-copper);
-    border-radius: 0;
-
-    background: transparent;
-    color: var(--rpgm-brown);
-
-    font-family: "Cinzel", serif;
-    font-size: 0.85rem;
-    font-weight: 600;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease;
-}
-
-
-.rpgm-btn-content-configure:hover {
-    border-color: var(--rpgm-brown);
-
-    background: var(--rpgm-brown);
-    color: var(--rpgm-cream);
-}
-
-.rpgm-btn-configure {
-    border: 1px solid var(--rpgm-copper);
-
-    background: var(--rpgm-brown);
-    color: var(--rpgm-cream);
-}
-
-.rpgm-btn-configure:hover {
-    border-color: var(--rpgm-gold);
-
-    background: var(--rpgm-copper);
-    color: white;
-}
-
-.rpgm-btn-clone {
-    border: 1px solid var(--rpgm-gold);
-
-    background: transparent;
-    color: var(--rpgm-gold-light);
-}
-
-
-.rpgm-btn-clone:hover {
-    border-color: yellowgreen;
-
-    background: green;
-    color: yellow;
-}
-
-.rpgm-btn-edit,
-.rpgm-btn-configure,
-.rpgm-btn-clone {
-    border-radius: 0;
-
-    font-family: "Cinzel", serif;
-    font-size: 0.85rem;
-    font-weight: 600;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease;
-}
-
-
-
-/* ---------------------------------------------------------
-   Profile Tabs
-   --------------------------------------------------------- */
-
-.rpgm-profile-tabs {
-    border-bottom: 1px solid var(--rpgm-gold);
-}
-
-.rpgm-profile-tabs .nav-tabs {
-    gap: 0.25rem;
-
-    border-bottom: 0;
-}
-
-.rpgm-profile-tabs .nav-link {
-    margin-bottom: 0;
-
-    padding: 0.85rem 1.35rem;
-
-    border: 1px solid transparent;
-    border-radius: 0;
-
-    background: rgba(10, 8, 11, 0.58);
-
-    color: var(--rpgm-gold-light);
-
-    font-family: "Cinzel", serif;
-    font-weight: 600;
-
-    transition:
-        color 0.18s ease,
-        background-color 0.18s ease,
-        border-color 0.18s ease;
-}
-
-.rpgm-profile-tabs .nav-link:hover {
-    border-color:
-        var(--rpgm-gold)
-        var(--rpgm-gold)
-        transparent;
-
-    background: rgba(83, 46, 28, 0.55);
-
-    color: var(--rpgm-gold);
-}
-
-.rpgm-profile-tabs .nav-link.active {
-    border-color:
-        var(--rpgm-gold)
-        var(--rpgm-gold)
-        var(--rpgm-parchment);
-
-    background:
-        linear-gradient(
-            rgba(247, 236, 192, 0.97),
-            rgba(255, 249, 232, 0.97)
-        );
-
-    color: var(--rpgm-navy);
-}
-
-
-/* ---------------------------------------------------------
-   Profile Content Surface
-   --------------------------------------------------------- */
-
-.rpgm-profile-content {
-    min-height: 400px;
-
-    border:
-        1px solid var(--rpgm-gold);
-
-    border-top: 0;
-
-    background-image:
-        linear-gradient(
-            rgba(255, 249, 232, 0.94),
-            rgba(247, 236, 192, 0.94)
-        ),
-        url("../images/textures/parchment-grain.webp");
-
-    background-repeat: repeat;
-    background-size: auto, 512px 512px;
-    background-blend-mode: multiply;
-
-    color: var(--rpgm-ink);
-}
-
-.rpgm-profile-section {
-    padding: 2.25rem;
-}
-
-.rpgm-profile-section h2 {
-    margin-bottom: 0.5rem;
-
-    color: var(--rpgm-brown);
-
-    font-family: "Cinzel", serif;
-    font-size: 1.65rem;
-}
-
-.rpgm-profile-section h3 {
-    color: var(--rpgm-navy);
-
-    font-family: "Cinzel", serif;
-}
-
-.rpgm-profile-section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-
-    gap: 2rem;
-
-    margin-bottom: 1.5rem;
-}
-
-.rpgm-profile-section-intro {
-    margin-bottom: 1.5rem;
-
-    font-size: 1rem;
-    line-height: 1.6;
-
-    border-bottom:
-        1px solid rgba(83, 46, 28, 0.22);
-}
-
-
-/* ---------------------------------------------------------
-   Profile Collapsible Sections
-   --------------------------------------------------------- */
-
-.rpgm-profile-collapse {
-    margin: 0;
-}
-
-
-.rpgm-profile-collapse > summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    gap: 1rem;
-
-    padding: 0.35rem 0;
-
-    cursor: pointer;
-    list-style: none;
-}
-
-
-.rpgm-profile-collapse > summary::-webkit-details-marker {
-    display: none;
-}
-
-
-.rpgm-profile-collapse-summary {
-    display: flex;
-    align-items: center;
-
-    gap: 0.6rem;
-
-    min-width: 0;
-}
-
-
-.rpgm-profile-collapse-summary::before {
-    content: "\F282";
-
-    color: var(--rpgm-copper);
-
-    font-family: "bootstrap-icons";
-    font-size: 0.75rem;
-
-    transition:
-        transform 0.18s ease;
-}
-
-
-.rpgm-profile-collapse[open]
-> summary
-.rpgm-profile-collapse-summary::before {
-    transform: rotate(90deg);
-}
-
-
-.rpgm-profile-collapse > summary:hover
-.rpgm-profile-collapse-summary::before {
-    color: var(--rpgm-brown);
-}
-
-
-.rpgm-profile-collapse-content {
-    padding-top: 0.75rem;
-}
-
-/* ---------------------------------------------------------
-   Overview Sections
-   --------------------------------------------------------- */
-
-.rpgm-profile-overview-block {
-    margin-top: 2rem;
-}
-
-.rpgm-profile-overview-block + .rpgm-profile-overview-block {
-    padding-top: 1.75rem;
-
-    border-top:
-        1px solid rgba(83, 46, 28, 0.22);
-}
-
-.rpgm-profile-subheading {
-    margin-bottom: 1.25rem;
-
-    color: var(--rpgm-copper);
-
-    font-family: "Cinzel", serif;
-    font-size: 1rem;
-
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
-.rpgm-profile-description {
-    padding-bottom: 1.75rem;
-    margin-bottom: 1.75rem;
-
-    border-bottom:
-        1px solid rgba(83, 46, 28, 0.22);
-}
-
-.rpgm-profile-description h3 {
-    margin-bottom: 0.65rem;
-
-    color: var(--rpgm-copper);
-
-    font-size: 1rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
-.rpgm-profile-description p {
-    margin: 0;
-
-    font-size: 1.1rem;
-    line-height: 1.6;
-}
-
-.rpgm-profile-details-grid {
-    display: grid;
-
-    grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-
-    gap: 1.5rem;
-}
-
-.rpgm-profile-detail {
-    display: flex;
-    flex-direction: column;
-
-    gap: 0.35rem;
-}
-
-.rpgm-profile-detail-label {
-    color: var(--rpgm-brown);
-
-    font-family: "Cinzel", serif;
-    font-size: 0.76rem;
-    font-weight: 700;
-
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
-.rpgm-profile-overview-text {
-    white-space: pre-line;
-}
-
 /* ---------------------------------------------------------
    Profile Options
    --------------------------------------------------------- */
@@ -928,16 +387,16 @@
 
 .rpgm-profile-terminology-card {
     padding: 1rem;
-    
+
     border:
-    1px solid rgba(83, 46, 28, 0.24);
-    
+        1px solid rgba(83, 46, 28, 0.24);
+
     border-left:
-    4px solid var(--rpgm-copper);
-    
+        4px solid var(--rpgm-copper);
+
     background:
-    rgba(255, 249, 232, 0.55);
-    
+        rgba(255, 249, 232, 0.55);
+
     scroll-margin-top: 6rem;
 }
 
@@ -967,7 +426,7 @@
 }
 
 
-.rpgm-profile-terminology-heading > div > span {
+.rpgm-profile-terminology-heading>div>span {
     display: block;
 
     margin-top: 0.2rem;
@@ -1044,7 +503,7 @@
 }
 
 
-.rpgm-profile-option-term + .rpgm-profile-option-term {
+.rpgm-profile-option-term+.rpgm-profile-option-term {
     margin-top: 0.5rem;
 
     border-top:
@@ -1113,7 +572,7 @@
 }
 
 
-.rpgm-profile-option-group + .rpgm-profile-option-group {
+.rpgm-profile-option-group+.rpgm-profile-option-group {
     margin-top: 1.5rem;
     padding-top: 1.5rem;
 
@@ -1243,7 +702,7 @@
 
 
 .rpgm-option-value-content strong,
-.rpgm-option-value-item > strong {
+.rpgm-option-value-item>strong {
     display: block;
 
     color: var(--rpgm-navy);
@@ -1253,8 +712,8 @@
 }
 
 
-.rpgm-option-value-content > span,
-.rpgm-option-value-item > span {
+.rpgm-option-value-content>span,
+.rpgm-option-value-item>span {
     display: block;
 
     margin-top: 0.2rem;
@@ -1395,14 +854,13 @@
     max-width: none;
 }
 
-.rpgm-option-child-value-collapsible[open]
-.rpgm-option-child-value-body {
+.rpgm-option-child-value-collapsible[open] .rpgm-option-child-value-body {
     width: 100%;
 }
 
 /* Deeper recursive levels remain visibly nested without excessive width loss. */
 
-.rpgm-option-child-value > .rpgm-option-child-group {
+.rpgm-option-child-value>.rpgm-option-child-group {
     margin-left: 1rem;
 }
 
@@ -1459,7 +917,7 @@
 }
 
 
-.rpgm-profile-option-term + .rpgm-profile-option-term {
+.rpgm-profile-option-term+.rpgm-profile-option-term {
     margin-top: 0.5rem;
 
     border-top:
@@ -1482,21 +940,17 @@
    Collapsible Parent Option Values
    --------------------------------------------------------- */
 
-.rpgm-option-parent-value > summary {
+.rpgm-option-parent-value>summary {
     padding: .45rem .65rem;
 }
 
 
-.rpgm-option-parent-value
-> summary
-.rpgm-profile-collapse-summary {
+.rpgm-option-parent-value>summary .rpgm-profile-collapse-summary {
     width: 100%;
 }
 
 
-.rpgm-option-parent-value
-> summary
-.rpgm-profile-collapse-summary strong {
+.rpgm-option-parent-value>summary .rpgm-profile-collapse-summary strong {
     color: var(--rpgm-navy);
 
     font-family: var(--rpgm-font-heading);
@@ -1523,7 +977,7 @@
    Collapsible Child Option Groups
    --------------------------------------------------------- */
 
-.rpgm-option-child-group > summary {
+.rpgm-option-child-group>summary {
     padding: 0;
 }
 
@@ -1533,14 +987,12 @@
 }
 
 
-.rpgm-option-child-group-heading
-.rpgm-profile-collapse-summary {
+.rpgm-option-child-group-heading .rpgm-profile-collapse-summary {
     flex: 1;
 }
 
 
-.rpgm-option-child-group[open]
-> .rpgm-profile-collapse-content {
+.rpgm-option-child-group[open]>.rpgm-profile-collapse-content {
     padding-top: 0.75rem;
 }
 
@@ -1574,21 +1026,17 @@
 }
 
 
-.rpgm-option-child-value-collapsible > summary {
+.rpgm-option-child-value-collapsible>summary {
     padding: 0;
 }
 
 
-.rpgm-option-child-value-collapsible
-> summary
-.rpgm-profile-collapse-summary {
+.rpgm-option-child-value-collapsible>summary .rpgm-profile-collapse-summary {
     width: 100%;
 }
 
 
-.rpgm-option-child-value-collapsible
-> summary
-.rpgm-profile-collapse-summary strong {
+.rpgm-option-child-value-collapsible>summary .rpgm-profile-collapse-summary strong {
     color: var(--rpgm-navy);
 
     font-family: var(--rpgm-font-heading);
@@ -1735,15 +1183,12 @@
 }
 
 
-details[open]
-> summary
-.rpgm-config-collapse-icon {
+details[open]>summary .rpgm-config-collapse-icon {
     transform: rotate(90deg);
 }
 
 
-.rpgm-config-parent-value-body
-.rpgm-config-option-value {
+.rpgm-config-parent-value-body .rpgm-config-option-value {
     border:
         1px solid rgba(80, 55, 30, 0.18);
 
@@ -1751,222 +1196,6 @@ details[open]
 
     background:
         rgba(255, 255, 255, 0.60);
-}
-
-/* ---------------------------------------------------------
-   Placeholder / Empty State
-   --------------------------------------------------------- */
-
-.rpgm-profile-placeholder {
-    margin-top: 1.5rem;
-    padding: 3rem 2rem;
-
-    border:
-        1px dashed rgba(83, 46, 28, 0.42);
-
-    background:
-        rgba(255, 249, 232, 0.42);
-
-    text-align: center;
-}
-
-.rpgm-profile-placeholder i {
-    display: block;
-
-    margin-bottom: 0.8rem;
-
-    color: var(--rpgm-copper);
-
-    font-size: 2.5rem;
-}
-
-.rpgm-profile-placeholder h3 {
-    margin-bottom: 0.6rem;
-
-    color: var(--rpgm-brown);
-}
-
-.rpgm-profile-placeholder p {
-    max-width: 650px;
-
-    margin:
-        0 auto;
-
-    color: rgba(10, 8, 11, 0.72);
-}
-
-.rpgm-profile-empty-text {
-    color: rgba(10, 8, 11, 0.58);
-    font-style: italic;
-}
-
-
-/* ---------------------------------------------------------
-   Responsive Profile
-   --------------------------------------------------------- */
-
-@media (max-width: 991.98px) {
-
-    .rpgm-profile-details-grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-    }
-
-    .rpgm-concept-grid {
-        grid-template-columns: 1fr;
-    }
-
-}
-
-
-@media (max-width: 767.98px) {
-
-    .rpgm-profile-heading,
-    .rpgm-profile-section-heading {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .rpgm-profile-owner-actions {
-        justify-content: flex-start;
-    }
-
-    .rpgm-profile-tabs .nav-tabs {
-        display: grid;
-
-        grid-template-columns:
-            repeat(2, 1fr);
-    }
-
-    .rpgm-profile-tabs .nav-link {
-        width: 100%;
-    }
-
-    .rpgm-profile-details-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .rpgm-profile-section {
-        padding: 1.5rem;
-    }
-
-}
-
-/* =========================================================
-   GAME SYSTEM CONFIGURATION PAGE
-   ========================================================= */
-
-.rpgm-system-config-page {
-    width: 100%;
-    flex-grow: 1;
-
-    background-image:
-        linear-gradient(
-            rgba(10, 8, 11, 0.96),
-            rgba(18, 34, 61, 0.94)
-        ),
-        url("../images/textures/parchment-grain.webp");
-
-    background-repeat: repeat;
-    background-size: auto, 512px 512px;
-    background-blend-mode: multiply;
-}
-
-.rpgm-system-config {
-    color: var(--rpgm-cream);
-}
-
-
-/* ---------------------------------------------------------
-   Configuration Page Heading
-   --------------------------------------------------------- */
-
-.rpgm-config-heading {
-    color: var(--rpgm-cream);
-}
-
-
-.rpgm-config-eyebrow {
-    margin-bottom: 0.35rem;
-
-    color: var(--rpgm-gold);
-
-    font-family: var(--rpgm-font-heading);
-    font-weight: 600;
-
-    letter-spacing: 0.08em;
-}
-
-
-.rpgm-config-system-title {
-    margin: 0 0 0.6rem;
-
-    font-family: var(--rpgm-font-heading);
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: 600;
-}
-
-
-.rpgm-config-system-title a {
-    color: var(--rpgm-gold-light);
-
-    text-decoration: none;
-
-    transition:
-        color 0.18s ease,
-        text-shadow 0.18s ease;
-}
-
-
-.rpgm-config-system-title a:hover {
-    color: var(--rpgm-gold);
-
-    text-shadow:
-        0 0 8px rgba(212, 175, 55, 0.28);
-}
-
-
-.rpgm-config-section-title {
-    display: flex;
-    align-items: baseline;
-
-    gap: 0.75rem;
-
-    margin-bottom: 0.75rem;
-}
-
-
-.rpgm-config-section-title h2 {
-    margin: 0;
-
-    color: var(--rpgm-parchment);
-
-    font-family: var(--rpgm-font-heading);
-    font-size: 1.35rem;
-}
-
-
-.rpgm-config-section-title span {
-    padding-left: 0.75rem;
-
-    border-left:
-        1px solid rgba(212, 175, 55, 0.45);
-
-    color: rgba(255, 249, 232, 0.68);
-
-    font-family: var(--rpgm-font-heading);
-    font-size: 0.9rem;
-}
-
-
-.rpgm-config-intro {
-    max-width: 850px;
-    margin: 0;
-
-    color: rgba(255, 249, 232, 0.82);
-
-    font-size: 1.05rem;
-    line-height: 1.5;
 }
 
 /* ---------------------------------------------------------
@@ -2154,11 +1383,18 @@ details[open]
 }
 
 
+/* ---------------------------------------------------------
+   Responsive Game Systems
+   --------------------------------------------------------- */
 @media (max-width: 991.98px) {
 
     .rpgm-profile-stat-list {
         grid-template-columns:
             repeat(2, minmax(0, 1fr));
+    }
+
+    .rpgm-concept-grid {
+        grid-template-columns: 1fr;
     }
 
 }
@@ -2169,205 +1405,161 @@ details[open]
     .rpgm-profile-stat-list {
         grid-template-columns: 1fr;
     }
-
 }
+
+
 
 /* =========================================================
-   Clone Game System Dialog
+   RPGM Workbench - Game System Form and Custom Image Upload
+   Scoped styles: do not change Campaign or Character forms.
    ========================================================= */
-
-.rpgm-clone-dialog {
-    width: min(36rem, calc(100vw - 2rem));
-
-    padding: 0;
-
-    border:
-        1px solid var(--rpgm-gold);
-
+.rpgm-system-config .rpgm-system-form-card {
+    border: 1px solid var(--rpgm-gold);
     border-radius: 0;
-
-    background:
-        var(--rpgm-parchment);
-
+    background: var(--rpgm-parchment);
     color: var(--rpgm-ink);
-
-    box-shadow:
-        0 1.5rem 4rem rgba(0, 0, 0, 0.55);
+    box-shadow: 0 1rem 2.5rem rgba(0,0,0,.25);
 }
-
-
-.rpgm-clone-dialog::backdrop {
-    background:
-        rgba(5, 7, 11, 0.78);
-
-    backdrop-filter:
-        blur(2px);
+.rpgm-system-form-card > .card-header {
+    border-bottom: 1px solid rgba(83,46,28,.28);
+    border-radius: 0;
+    padding: 1rem 1.5rem;
+    background: rgba(83,46,28,.10);
+    color: var(--rpgm-brown);
+    font-family: "Cinzel",serif;
 }
-
-
-.rpgm-clone-dialog-header {
+.rpgm-system-form-card > .card-body { padding: 1.5rem; }
+.rpgm-system-form-card .form-label,
+.rpgm-system-form-card .form-check-label {
+    color: var(--rpgm-brown);
+    font-family: "Cinzel",serif;
+}
+.rpgm-system-form-card .form-control {
+    border-color: rgba(83,46,28,.4);
+    border-radius: 0;
+    background: rgba(255,255,255,.76);
+    color: var(--rpgm-ink);
+}
+.rpgm-system-form-card .form-control:focus {
+    border-color: var(--rpgm-copper);
+    box-shadow: 0 0 0 .2rem rgba(157,89,49,.14);
+}
+.rpgm-system-form-card .form-text { color: rgba(45,34,27,.72); }
+.rpgm-system-form-card .rpgm-image-preview {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-
-    gap: 1rem;
-
-    padding: 1.25rem 1.5rem;
-
-    border-bottom:
-        1px solid rgba(83, 46, 28, 0.28);
-
-    background:
-        rgba(83, 46, 28, 0.08);
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 5 / 2;
+    overflow: hidden;
+    border: 1px solid var(--rpgm-gold);
+    background: rgba(83,46,28,.14);
 }
-
-
-.rpgm-clone-dialog-header h2 {
-    margin: 0;
-
-    color: var(--rpgm-brown);
-
-    font-family: "Cinzel", serif;
-    font-size: 1.35rem;
+.rpgm-system-form-card .rpgm-image-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
-
-
-.rpgm-clone-dialog-eyebrow {
-    margin: 0 0 0.2rem;
-
-    color: var(--rpgm-copper);
-
-    font-family: "Cinzel", serif;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-
-    text-transform: uppercase;
-}
-
-
-.rpgm-clone-dialog-close {
-    padding: 0.25rem;
-
-    border: 0;
-
-    background: transparent;
-
-    color: var(--rpgm-brown);
-
-    font-size: 1rem;
-
-    cursor: pointer;
-}
-
-
-.rpgm-clone-dialog-close:hover {
-    color: var(--rpgm-copper);
-}
-
-
-.rpgm-clone-dialog form {
-    padding: 1.5rem;
-}
-
-
-.rpgm-clone-source {
+.rpgm-system-form-card .rpgm-image-preview img.d-none { display: none !important; }
+.rpgm-system-form-card .rpgm-image-placeholder {
     display: flex;
     flex-direction: column;
-
-    padding: 0.85rem 1rem;
-
-    border-left:
-        3px solid var(--rpgm-copper);
-
-    background:
-        rgba(83, 46, 28, 0.07);
+    gap: .6rem;
+    align-items: center;
+    justify-content: center;
+    color: var(--rpgm-brown);
 }
-
-
-.rpgm-clone-source-label {
-    color: rgba(10, 8, 11, 0.60);
-
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-
-    text-transform: uppercase;
-}
-
-
-.rpgm-clone-source > strong {
-    margin-top: 0.15rem;
-
-    color: var(--rpgm-navy);
-
-    font-family: "Cinzel", serif;
-    font-size: 1.05rem;
-}
-
-
-.rpgm-clone-source-added {
-    margin-top: 0.25rem;
-
-    color: rgba(10, 8, 11, 0.70);
-
-    font-size: 0.85rem;
-}
-
-
-.rpgm-clone-dialog-description {
-    margin: 1.25rem 0;
-}
-
-
-.rpgm-clone-dialog-description p {
-    margin-bottom: 0.75rem;
-
-    line-height: 1.55;
-}
-
-
-.rpgm-clone-dialog-description p:last-child {
-    margin-bottom: 0;
-}
-
-
-.rpgm-clone-dialog-actions {
-    display: flex;
-    justify-content: flex-end;
-
-    gap: 0.75rem;
-
-    padding-top: 1rem;
-
-    border-top:
-        1px solid rgba(83, 46, 28, 0.18);
-}
-
-
-.rpgm-btn-confirm-clone {
-    border:
-        1px solid var(--rpgm-copper);
-
+.rpgm-system-form-card .rpgm-image-placeholder i { font-size: 2rem; }
+.rpgm-btn-image-remove {
+    border: 1px solid #9d4545;
     border-radius: 0;
-
-    background:
-        var(--rpgm-brown);
-
+    color: #842b2b;
+    font-family: "Cinzel",serif;
+}
+.rpgm-btn-image-remove:hover { background: #842b2b; color: #fff; }
+.rpgm-form-cancel {
+    border: 1px solid rgba(83,46,28,.55);
+    border-radius: 0;
+    background: transparent;
+    color: var(--rpgm-brown);
+}
+.rpgm-form-cancel:hover { background: var(--rpgm-brown); color: var(--rpgm-cream); }
+.rpgm-upload-dialog {
+    width: min(46rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+}
+.rpgm-upload-dialog-body { padding: 1.5rem; }
+.rpgm-upload-dialog .rpgm-image-manager-label {
+    display: block;
+    margin-bottom: .5rem;
+}
+.rpgm-upload-workspace {
+    width: 100%;
+    aspect-ratio: 5 / 2;
+    border: 1px solid var(--rpgm-gold);
+    background: var(--rpgm-brown);
+    overflow: hidden;
+}
+.rpgm-upload-workspace > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+}
+.rpgm-upload-workspace .cropper-container { width: 100%; height: 100%; }
+.rpgm-upload-empty {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
     color: var(--rpgm-cream);
-
-    font-family: "Cinzel", serif;
-    font-size: 0.85rem;
-    font-weight: 600;
+}
+.rpgm-upload-empty i { font-size: 2rem; }
+.rpgm-upload-crop-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
+.rpgm-upload-crop-controls .btn { font-size: .8rem; }
+.rpgm-upload-hint { font-size: .85rem; color: var(--rpgm-brown); margin: .85rem 0; }
+@media(max-width:575.98px) {
+    .rpgm-system-form-card > .card-body { padding: 1rem; }
+    .rpgm-upload-crop-controls .ms-auto { margin-left: 0 !important; }
 }
 
-
-.rpgm-btn-confirm-clone:hover {
-    border-color:
-        var(--rpgm-gold);
-
-    background:
-        var(--rpgm-copper);
-
-    color: white;
+/* ---------------------------------------------------------
+   Image Uploader - File / Web Address Source Tabs
+   --------------------------------------------------------- */
+.rpgm-upload-source-tabs {
+    display: flex;
+    gap: .4rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(83,46,28,.28);
+}
+.rpgm-upload-source-tab {
+    padding: .6rem .9rem;
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--rpgm-brown);
+    font-family: "Cinzel", serif;
+    font-size: .8rem;
+    cursor: pointer;
+}
+.rpgm-upload-source-tab.active,
+.rpgm-upload-source-tab:focus-visible {
+    border-bottom-color: var(--rpgm-copper);
+    color: var(--rpgm-copper);
+}
+.rpgm-upload-url-row { display: flex; gap: .5rem; }
+.rpgm-upload-url-row .form-control { min-width: 0; flex: 1; }
+.rpgm-upload-url-row .btn { white-space: nowrap; }
+.rpgm-upload-url-note {
+    margin: .5rem 0 0;
+    color: var(--rpgm-brown);
+    font-size: .8rem;
+}
+@media(max-width:575.98px) {
+    .rpgm-upload-url-row { flex-direction: column; }
 }

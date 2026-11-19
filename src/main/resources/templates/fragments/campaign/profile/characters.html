@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <!-- ===================================================== -->
+    <!-- Campaign Profile - Characters Tab                     -->
+    <!-- ===================================================== -->
+
+    <section th:fragment="charactersTab(campaign)"
+             class="rpgm-profile-section">
+
+        <div class="rpgm-profile-section-heading">
+
+            <div>
+                <h2>Campaign Characters</h2>
+
+                <p>
+                    Characters participating in this Campaign.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- Empty Character Roster                            -->
+        <!-- ================================================= -->
+
+        <div class="rpgm-profile-placeholder">
+
+            <i class="bi bi-people"></i>
+
+            <h3>No Characters Assigned</h3>
+
+            <p>
+                No Characters have been assigned to this
+                Campaign.
+            </p>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

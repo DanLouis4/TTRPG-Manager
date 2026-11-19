@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/defaultTemplate}">
+
+<head>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/custom-game-systems.css}">
+        <link rel="stylesheet" th:href="@{/css/custom-campaigns.css}">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+    </th:block>
+
+    <title th:text="${formMode == 'edit'
+            ? 'Edit Campaign'
+            : 'Create Campaign'}">
+        Campaign
+    </title>
+
+</head>
+
+<body>
+
+<main layout:fragment="content"
+      class="rpgm-system-config-page flex-grow-1">
+
+    <div class="container py-4 rpgm-system-config">
+
+        <!-- ===================================================== -->
+        <!-- Page Heading                                          -->
+        <!-- ===================================================== -->
+
+        <div class="mb-4 rpgm-config-heading">
+
+            <p class="rpgm-config-eyebrow text-uppercase small mb-1">
+                Campaign Foundation
+            </p>
+
+            <h1 class="mt-2 mb-1"
+                th:text="${formMode == 'edit'
+                        ? 'Edit Campaign'
+                        : 'Create Campaign'}">
+                Create Campaign
+            </h1>
+
+            <p class="rpgm-config-intro">
+                Define your Campaign's identity, select its Game System,
+                and provide an introduction for your players.
+            </p>
+
+        </div>
+
+
+        <!-- ===================================================== -->
+        <!-- Campaign Form                                         -->
+        <!-- ===================================================== -->
+
+        <div class="card rpgm-system-form-card">
+
+            <div class="card-header">
+
+                <strong th:text="${formMode == 'edit'
+                        ? 'Campaign Information'
+                        : 'New Campaign'}">
+                    New Campaign
+                </strong>
+
+            </div>
+
+            <div class="card-body">
+
+                <form th:object="${campaignForm}"
+                      th:action="${formMode == 'edit'
+                            ? '/campaigns/' + campaignId + '/edit'
+                            : '/campaigns/create'}"
+                      method="post">
+
+                    <!-- ========================================= -->
+                    <!-- Form-Level Errors                         -->
+                    <!-- ========================================= -->
+
+                    <div th:if="${#fields.hasGlobalErrors()}"
+                         class="alert alert-danger"
+                         role="alert">
+
+                        <div th:each="error : ${#fields.globalErrors()}"
+                             th:text="${error}">
+                            Unable to save Campaign.
+                        </div>
+
+                    </div>
+
+
+                    <!-- ========================================= -->
+                    <!-- Campaign Name                             -->
+                    <!-- ========================================= -->
+
+                    <div class="mb-3">
+
+                        <label for="name"
+                               class="form-label fw-semibold">
+                            Campaign Name
+                        </label>
+
+                        <input type="text"
+                               id="name"
+                               th:field="*{name}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('name')}
+                                    ? ' is-invalid' : ''"
+                               maxlength="150"
+                               placeholder="Enter Campaign name">
+
+                        <div th:if="${#fields.hasErrors('name')}"
+                             th:errors="*{name}"
+                             class="invalid-feedback">
+                            Name validation error.
+                        </div>
+
+                    </div>
+
+
+                    <!-- ========================================= -->
+                    <!-- Game System                               -->
+                    <!-- ========================================= -->
+
+                    <div class="mb-3">
+
+                        <label for="gameSystemId"
+                               class="form-label fw-semibold">
+                            Game System
+                        </label>
+
+                        <select id="gameSystemId"
+                                th:field="*{gameSystemId}"
+                                class="form-select"
+                                th:classappend="${#fields.hasErrors('gameSystemId')}
+                                    ? ' is-invalid' : ''"
+                                th:disabled="${formMode == 'edit'}">
+
+                            <option value="">Select a Game System...</option>
+
+                            <!-- Public Game Systems -->
+                            <optgroup label="Public Game Systems">
+
+                                <option th:each="system : ${gameSystems}"
+                                        th:if="${system.public}"
+                                        th:value="${system.gameSystemId}"
+                                        th:text="${system.name}">
+                                </option>
+
+                            </optgroup>
+
+                            <!-- Privately Owned Game Systems -->
+                            <optgroup label="My Private Game Systems"
+                                    th:if="${gameSystems.![public].contains(false)}">
+
+                                <option th:each="system : ${gameSystems}"
+                                        th:unless="${system.public}"
+                                        th:value="${system.gameSystemId}"
+                                        th:text="${system.name}">
+                                </option>
+
+                            </optgroup>
+
+                        </select>
+
+                        <!-- Preserve the Game System ID during editing. -->
+                        <input type="hidden" th:if="${formMode == 'edit'}" th:field="*{gameSystemId}">
+
+                        <div th:if="${#fields.hasErrors('gameSystemId')}"
+                             th:errors="*{gameSystemId}"
+                             class="invalid-feedback">
+                            Game System validation error.
+                        </div>
+
+                        <div class="form-text">
+                            Select the ruleset used by this Campaign.
+                            The Game System cannot be changed after creation.
+                        </div>
+
+                    </div>
+
+
+                    <!-- ========================================= -->
+                    <!-- Description                               -->
+                    <!-- ========================================= -->
+
+                    <div class="mb-3">
+
+                        <label for="description"
+                               class="form-label fw-semibold">
+                            Description
+                        </label>
+
+                        <textarea id="description"
+                                  th:field="*{description}"
+                                  class="form-control rpgm-rich-text"
+                                  rows="12"
+                                  placeholder="Introduce your Campaign...">
+                        </textarea>
+
+                        <div class="form-text">
+                            Describe the Campaign's setting, premise,
+                            themes, and the adventures awaiting its players.
+                        </div>
+
+                    </div>
+
+
+                    <!-- ===================================================== -->
+                    <!-- Campaign Hero Image                                -->
+                    <!-- ===================================================== -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Campaign Image</label>
+                        <div class="rpgm-image-upload-panel" data-rpgm-image-upload
+                             data-crop-aspect-ratio="2.5"
+                             th:attr="data-config-url=@{/api/images/config},
+                                      data-signature-url=@{/api/images/signature}">
+                            <div class="rpgm-image-preview">
+                                <div class="rpgm-image-placeholder" data-image-placeholder
+                                     th:classappend="${campaignForm.imageUrl != null and !#strings.isEmpty(campaignForm.imageUrl)} ? ' d-none' : ''">
+                                    <i class="bi bi-image" aria-hidden="true"></i>
+                                    <span>No image selected</span>
+                                </div>
+                                <img data-image-preview alt="Campaign hero image preview"
+                                     th:classappend="${campaignForm.imageUrl == null or #strings.isEmpty(campaignForm.imageUrl)} ? ' d-none' : ''">
+                            </div>
+                            <div class="mt-3 d-flex flex-wrap gap-2">
+                                <button type="button" data-image-upload-button
+                                        class="btn rpgm-btn-content-configure">
+                                    <i class="bi bi-upload me-1"></i>Upload Image
+                                </button>
+                                <button type="button" data-image-remove-button
+                                        class="btn rpgm-btn-image-remove"
+                                        th:classappend="${campaignForm.imageUrl == null or #strings.isEmpty(campaignForm.imageUrl)} ? ' d-none' : ''">
+                                    <i class="bi bi-trash me-1"></i>Remove Image
+                                </button>
+                            </div>
+                            <input type="hidden" th:field="*{imageAssetId}" data-image-asset-id>
+                            <input type="hidden" th:field="*{imagePublicId}" data-image-public-id>
+                            <input type="hidden" th:field="*{imageUrl}" data-image-url>
+                            <input type="hidden" th:field="*{imageRemoved}" data-image-removed>
+                        </div>
+                    </div>
+
+                    <!-- ========================================= -->
+                    <!-- Visibility                                -->
+                    <!-- ========================================= -->
+
+                    <div class="mb-4">
+
+                        <div class="form-check form-switch">
+
+                            <input type="checkbox"
+                                   id="isPublic"
+                                   th:field="*{isPublic}"
+                                   class="form-check-input"
+                                   role="switch">
+
+                            <label for="isPublic"
+                                   class="form-check-label fw-semibold">
+                                Public Campaign
+                            </label>
+
+                        </div>
+
+                        <div class="form-text">
+                                Public Campaigns are visible to everyone.
+                                Private Campaigns are accessible only to their owner and authorized users,
+                                and will not be publicly listed.
+                        </div>
+
+                    </div>
+
+                    <!-- ========================================= -->
+                    <!-- Active Status                             -->
+                    <!-- ========================================= -->
+
+                    <div class="mb-4">
+
+                        <div class="form-check form-switch">
+
+                            <input type="checkbox"
+                                   id="isActive"
+                                   th:field="*{isActive}"
+                                   class="form-check-input"
+                                   role="switch">
+
+                            <label for="isActive"
+                                   class="form-check-label fw-semibold">
+                                Active Campaign
+                            </label>
+
+                        </div>
+
+                        <div class="form-text">
+                            Active Campaigns allow authorized users to participate and create associated Characters.
+                            Inactive Campaigns are unavailable for normal use by non-owners.
+                        </div>
+
+                    </div>
+
+                    <!-- ========================================= -->
+                    <!-- Cloneable Status                          -->
+                    <!-- ========================================= -->
+
+                    <div class="mb-4">
+
+                        <div class="form-check form-switch">
+
+                            <input type="checkbox"
+                                   id="isCloneable"
+                                   th:field="*{isCloneable}"
+                                   class="form-check-input"
+                                   role="switch">
+
+                            <label for="isCloneable"
+                                   class="form-check-label fw-semibold">
+                                Cloneable Campaign
+                            </label>
+
+                        </div>
+
+                        <div class="form-text">
+                            Allows authorized users to create independent copies of this Campaign when it is Public and Active.
+                            The Campaign owner may clone it regardless of these settings.
+                        </div>
+
+                    </div>
+
+                    <!-- ========================================= -->
+                    <!-- Actions                                   -->
+                    <!-- ========================================= -->
+
+                    <div class="d-flex justify-content-end gap-2">
+
+                        <a th:href="${returnUrl != null
+                                ? returnUrl : '/campaigns'}"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="btn rpgm-btn-confirm-clone">
+
+                            <i class="bi"
+                               th:classappend="${formMode == 'edit'
+                                    ? ' bi-check-lg'
+                                    : ' bi-plus-circle'}">
+                            </i>
+
+                            <span th:text="${formMode == 'edit'
+                                    ? 'Save Changes'
+                                    : 'Create Campaign'}">
+                                Create Campaign
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                    <!-- Preserve return navigation -->
+                    <input type="hidden"
+                           th:if="${returnUrl != null}"
+                           name="returnUrl"
+                           th:value="${returnUrl}"/>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <dialog id="campaignUploadDialog"
+            class="rpgm-clone-dialog rpgm-upload-dialog"
+            aria-labelledby="campaignUploadDialogTitle">
+
+        <div class="rpgm-clone-dialog-header">
+            <div>
+                <p class="rpgm-clone-dialog-eyebrow">Campaign Image</p>
+                <h2 id="campaignUploadDialogTitle">Upload Hero Image</h2>
+            </div>
+            <button type="button" id="closeCampaignUploadDialog"
+                    class="rpgm-clone-dialog-close" aria-label="Close Image Uploader">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="rpgm-upload-dialog-body">
+            <!-- Select the image source without leaving the RPGM dialog. -->
+            <div class="rpgm-upload-source-tabs" role="group" aria-label="Image source">
+                <button type="button" id="campaignUploadFileTab"
+                        class="rpgm-upload-source-tab active" aria-pressed="true">
+                    <i class="bi bi-pc-display me-1" aria-hidden="true"></i> My Files
+                </button>
+                <button type="button" id="campaignUploadUrlTab"
+                        class="rpgm-upload-source-tab" aria-pressed="false">
+                    <i class="bi bi-globe2 me-1" aria-hidden="true"></i> Web Address
+                </button>
+            </div>
+
+            <div id="campaignUploadFilePanel">
+                <label for="campaignUploadFile" class="rpgm-image-manager-label">
+                    Choose Image (JPG, PNG, or WebP; maximum 10 MB)
+                </label>
+                <input id="campaignUploadFile" type="file" class="form-control"
+                       accept="image/jpeg,image/png,image/webp">
+            </div>
+
+            <div id="campaignUploadUrlPanel" class="d-none">
+                <label for="campaignUploadUrl" class="rpgm-image-manager-label">
+                    Image Web Address (HTTPS)
+                </label>
+                <div class="rpgm-upload-url-row">
+                    <input type="url" id="campaignUploadUrl" class="form-control"
+                           placeholder="https://example.com/image.jpg" inputmode="url">
+                    <button type="button" id="campaignUploadLoadUrl"
+                            class="btn rpgm-btn-confirm-clone">Load Image</button>
+                </div>
+                <p class="rpgm-upload-url-note">
+                    The image host must permit cross-origin image access for cropping.
+                    If loading fails, save the image locally and select My Files.
+                </p>
+            </div>
+
+            <div class="rpgm-upload-workspace mt-3">
+                <div id="campaignUploadEmpty" class="rpgm-upload-empty">
+                    <i class="bi bi-image" aria-hidden="true"></i>
+                    <span>Select an image to preview and crop</span>
+                </div>
+                <img id="campaignUploadCropImage" class="d-none"
+                     alt="Image to crop before uploading">
+            </div>
+
+            <div class="rpgm-upload-crop-controls mt-2">
+                <button type="button" id="campaignUploadZoomOut"
+                        class="btn btn-outline-secondary" disabled>
+                    <i class="bi bi-zoom-out me-1"></i>Zoom Out
+                </button>
+                <button type="button" id="campaignUploadZoomIn"
+                        class="btn btn-outline-secondary" disabled>
+                    <i class="bi bi-zoom-in me-1"></i>Zoom In
+                </button>
+                <button type="button" id="campaignUploadReset"
+                        class="btn btn-outline-secondary ms-auto" disabled>
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                </button>
+            </div>
+
+            <p class="rpgm-upload-hint">
+                Drag the image to position it in the 5:2 hero frame.
+                The original image remains available for future recropping.
+            </p>
+            <div id="campaignUploadError" class="alert alert-danger d-none"
+                 role="alert" aria-live="polite"></div>
+
+            <div class="rpgm-clone-dialog-actions">
+                <button type="button" id="cancelCampaignUploadDialog"
+                        class="btn btn-outline-secondary">Cancel</button>
+                <button type="button" id="confirmCampaignUpload"
+                        class="btn rpgm-btn-confirm-clone" disabled>
+                    <i class="bi bi-upload me-1"></i>Upload Image
+                </button>
+            </div>
+        </div>
+    </dialog>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <script th:src="@{/js/custom-campaign-images.js}"></script>
+</main>
+
+</body>
+</html>

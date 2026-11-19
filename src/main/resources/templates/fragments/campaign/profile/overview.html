@@ -1,0 +1,144 @@
+
+<!doctype html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+
+    <!-- ===================================================== -->
+    <!-- Campaign Profile - Overview Tab                       -->
+    <!-- ===================================================== -->
+
+    <section th:fragment="overviewTab(campaign)"
+             class="rpgm-profile-section">
+
+        <!-- ================================================= -->
+        <!-- About This Campaign                               -->
+        <!-- ================================================= -->
+
+        <div class="rpgm-profile-description">
+
+            <h3>About This Campaign</h3>
+
+            <p class="rpgm-preserve-text"
+               th:if="${campaign.description != null
+                       and !#strings.isEmpty(campaign.description)}"
+               th:text="${campaign.description}">
+                Campaign description.
+            </p>
+
+            <p th:unless="${campaign.description != null
+                           and !#strings.isEmpty(campaign.description)}"
+               class="rpgm-profile-empty-text">
+                No Campaign description has been provided.
+            </p>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- Campaign Information                              -->
+        <!-- ================================================= -->
+
+        <section class="rpgm-profile-overview-block">
+
+            <h3 class="rpgm-profile-subheading">
+                Campaign Information
+            </h3>
+
+            <div class="rpgm-profile-details-grid">
+
+                <!-- Campaign Name -->
+                <div class="rpgm-profile-detail">
+                    <span class="rpgm-profile-detail-label">
+                        Campaign Name
+                    </span>
+                    <span th:text="${campaign.name}">
+                        Campaign Name
+                    </span>
+                </div>
+
+                <!-- Game System -->
+                <div class="rpgm-profile-detail">
+                    <span class="rpgm-profile-detail-label">
+                        Game System
+                    </span>
+                    <span th:text="${campaign.gameSystem.name}">
+                        Game System
+                    </span>
+                </div>
+
+                <!-- Characters -->
+                <div class="rpgm-profile-detail">
+                    <span class="rpgm-profile-detail-label">
+                        Characters
+                    </span>
+                    <span>Coming Soon</span>
+                </div>
+
+                <!-- Visibility -->
+                <div class="rpgm-profile-detail">
+                    <span class="rpgm-profile-detail-label">
+                        Visibility
+                    </span>
+                    <span th:text="${campaign.public ? 'Public' : 'Private'}">
+                        Public
+                    </span>
+                </div>
+
+                <!-- Status -->
+                <div class="rpgm-profile-detail">
+                    <span class="rpgm-profile-detail-label">
+                        Status
+                    </span>
+                    <span th:text="${campaign.active ? 'Active' : 'Inactive'}">
+                        Active
+                    </span>
+                </div>
+
+                <!-- Joinability -->
+                <div class="rpgm-profile-detail">
+                    <span class="rpgm-profile-detail-label">
+                        Joinability
+                    </span>
+                    <span>Coming Soon</span>
+                </div>
+
+                <!-- Added By -->
+                <div class="rpgm-profile-detail">
+                    <span class="rpgm-profile-detail-label">
+                        Added By
+                    </span>
+                    <span th:text="${campaign.owner.username}">
+                        Username
+                    </span>
+                </div>
+
+                <!-- Created -->
+                <div class="rpgm-profile-detail">
+                    <span class="rpgm-profile-detail-label">
+                        Created
+                    </span>
+                    <span th:text="${#temporals.format(campaign.createdAt, 'MMM d, yyyy')}">
+                        Creation Date
+                    </span>
+                </div>
+
+                <!-- Last Updated -->
+                <div class="rpgm-profile-detail">
+                    <span class="rpgm-profile-detail-label">
+                        Last Updated
+                    </span>
+                    <span th:text="${#temporals.format(campaign.updatedAt, 'MMM d, yyyy')}">
+                        Update Date
+                    </span>
+                </div>
+
+            </div>
+
+        </section>
+
+    </section>
+
+</body>
+</html>

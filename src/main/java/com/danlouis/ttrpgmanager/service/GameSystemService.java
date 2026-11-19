@@ -1,5 +1,6 @@
 package com.danlouis.ttrpgmanager.service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -8,12 +9,15 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.danlouis.ttrpgmanager.entity.Campaign;
 import com.danlouis.ttrpgmanager.entity.GameSystem;
 import com.danlouis.ttrpgmanager.entity.OptionGroup;
 import com.danlouis.ttrpgmanager.entity.OptionValue;
 import com.danlouis.ttrpgmanager.entity.StatDefinition;
 import com.danlouis.ttrpgmanager.entity.SystemTerm;
 import com.danlouis.ttrpgmanager.entity.User;
+import com.danlouis.ttrpgmanager.repository.CampaignRepository;
+import com.danlouis.ttrpgmanager.repository.GameSystemPurgeRepository;
 import com.danlouis.ttrpgmanager.repository.GameSystemRepository;
 import com.danlouis.ttrpgmanager.repository.OptionGroupRepository;
 import com.danlouis.ttrpgmanager.repository.OptionValueRepository;
@@ -24,8 +28,8 @@ import com.danlouis.ttrpgmanager.repository.UserRepository;
 /**
  * Provides business logic for Game System management.
  *
- * The service manages game system retrieval, creation, modification,
- * deletion, ownership validation, and input normalization.
+ * The service manages game system retrieval, creation, modification, deletion,
+ * ownership validation, and input normalization.
  */
 @Service
 public class GameSystemService {
@@ -39,12 +43,20 @@ public class GameSystemService {
     private final OptionGroupRepository optionGroupRepository;
     private final OptionValueRepository optionValueRepository;
     private final StatDefinitionRepository statDefinitionRepository;
+    private final CampaignRepository campaignRepository;
+    private final GameSystemPurgeRepository gameSystemPurgeRepository;
 
     /**
      * Constructs the GameSystemService with its required repositories.
      *
-     * @param gameSystemRepository repository used to manage game systems
      * @param userRepository repository used to retrieve application users
+     * @param gameSystemRepository repository used to manage game systems
+     * @param systemTermRepository repository used to manage system terms
+     * @param optionGroupRepository repository used to manage option groups
+     * @param optionValueRepository repository used to manage option values
+     * @param statDefinitionRepository repository used to manage stat definitions
+     * @param campaignRepository repository used to manage campaigns
+     * @param gameSystemPurgeRepository repository used to purge game systems
      */
     public GameSystemService(
             UserRepository userRepository,
@@ -52,7 +64,9 @@ public class GameSystemService {
             SystemTermRepository systemTermRepository,
             OptionGroupRepository optionGroupRepository,
             OptionValueRepository optionValueRepository,
-            StatDefinitionRepository statDefinitionRepository) {
+            StatDefinitionRepository statDefinitionRepository,
+            CampaignRepository campaignRepository,
+            GameSystemPurgeRepository gameSystemPurgeRepository) {
 
         this.userRepository = userRepository;
         this.gameSystemRepository = gameSystemRepository;
@@ -60,12 +74,11 @@ public class GameSystemService {
         this.optionGroupRepository = optionGroupRepository;
         this.optionValueRepository = optionValueRepository;
         this.statDefinitionRepository = statDefinitionRepository;
+        this.campaignRepository = campaignRepository;
+        this.gameSystemPurgeRepository = gameSystemPurgeRepository;
     }
 
-
     // -------------------- Game System Retrieval -------------------- //
-
-
     /**
      * Returns all publicly viewable game systems.
      *
@@ -88,7 +101,30 @@ public class GameSystemService {
 
         User owner = getUserByUsername(username);
 
-        return gameSystemRepository.findByOwnerOrderByUpdatedAtDesc(owner);
+        return gameSystemRepository.findByOwnerAndIsDeletedFalseOrderByUpdatedAtDesc(owner);
+    }
+
+    /**
+     * Returns soft-deleted Game Systems owned by the specified user.
+     *
+     * <p>
+     * Deleted Game Systems are retained for owner-authorized
+     * review, restoration, or permanent purging through the
+     * Trash Bin. They are excluded from ordinary Dashboard
+     * listings.
+     * </p>
+     *
+     * @param username username of the Game System owner
+     * @return deleted Game Systems ordered by deletion date,
+     *         newest first
+     * @throws SecurityException if authentication is required
+     */
+    @Transactional(readOnly = true)
+    public List<GameSystem> getDeletedGameSystems(String username) {
+
+        User owner = getUserByUsername(username);
+
+        return gameSystemRepository.findByOwnerAndIsDeletedTrueOrderByDeletedAtDesc(owner);
     }
 
     /**
@@ -107,19 +143,21 @@ public class GameSystemService {
                         "Game system unavailable."));
     }
 
-
     /**
-     * Returns a game system when the specified user has permission to manage it.
+     * Returns a game system when the specified user has permission to manage
+     * it.
      *
-     * <p>The user must have Game System management permissions and must own
-     * the requested Game System.</p>
+     * <p>
+     * The user must have Game System management permissions and must own the
+     * requested Game System.</p>
      *
      * @param gameSystemId identifier of the game system
      * @param username username of the authenticated user
      * @return the manageable game system
-     * @throws IllegalArgumentException if the user or game system does not exist
+     * @throws IllegalArgumentException if the user or game system does not
+     * exist
      * @throws SecurityException if the user does not have permission to manage
-     *         the game system
+     * the game system
      */
     @Transactional(readOnly = true)
     public GameSystem getManageableGameSystemById(Long gameSystemId, String username) {
@@ -128,17 +166,15 @@ public class GameSystemService {
 
         requireGameSystemManagementRole(user);
 
-        GameSystem gameSystem =
-                getGameSystemById(gameSystemId);
+        GameSystem gameSystem
+                = getGameSystemById(gameSystemId);
 
         requireOwner(gameSystem, user);
 
         return gameSystem;
-    } 
+    }
 
     // -------------------- Ownership -------------------- //
-
-
     /**
      * Determines whether the specified user owns the game system.
      *
@@ -162,10 +198,7 @@ public class GameSystemService {
                 .equals(user.getUserId());
     }
 
-
     // -------------------- Creation and Modification -------------------- //
-
-
     /**
      * Creates a new game system owned by the specified authorized user.
      *
@@ -179,7 +212,8 @@ public class GameSystemService {
      * @param isPublic whether the game system is publicly viewable
      * @param cloneable whether the game system may be cloned by other users
      * @return the newly created game system
-     * @throws SecurityException if the user does not have permission to manage game systems
+     * @throws SecurityException if the user does not have permission to manage
+     * game systems
      */
     @Transactional
     public GameSystem createGameSystem(
@@ -212,7 +246,7 @@ public class GameSystemService {
 
         return gameSystemRepository.save(gameSystem);
     }
-   
+
     /**
      * Updates a game system owned by the specified authorized user.
      *
@@ -223,7 +257,8 @@ public class GameSystemService {
      * @param isPublic updated visibility setting
      * @param cloneable updated cloneable setting
      * @return the updated game system
-     * @throws SecurityException if the user does not have permission to manage the game system
+     * @throws SecurityException if the user does not have permission to manage
+     * the game system
      */
     @Transactional
     public GameSystem updateGameSystem(
@@ -258,26 +293,24 @@ public class GameSystemService {
         return gameSystemRepository.save(gameSystem);
     }
 
-
     // -------------------- Game System Cloning -------------------- //
-
-
     /**
-     * Determines whether the specified user may clone the supplied Game System.
+     * Determines whether the specified user may clone a Game System.
      *
-     * <p>A Game System must be public and explicitly marked as cloneable.
-     * The user must also have Game System management permissions.</p>
+     * The Game System owner may clone their own system regardless of its
+     * visibility or cloneable setting.
+     *
+     * Other authorized Game Designers and Administrators may clone only public
+     * systems that explicitly permit cloning.
      *
      * @param gameSystem Game System being evaluated
      * @param username username of the authenticated user
-     * @return true when the user may clone the Game System
+     * @return true if the user is authorized to clone the Game System
      */
     @Transactional(readOnly = true)
     public boolean canClone(GameSystem gameSystem, String username) {
 
         if (gameSystem == null
-                || !gameSystem.isPublic()
-                || !gameSystem.isCloneable()
                 || username == null
                 || username.isBlank()) {
 
@@ -288,21 +321,37 @@ public class GameSystemService {
                 .findByUsername(username)
                 .orElse(null);
 
-        return user != null && hasGameSystemManagementRole(user);
-    }
+        if (user == null || !hasGameSystemManagementRole(user)) {
+            return false;
+        }
 
+        // The owner can always clone their own Game System.
+        boolean isOwner = gameSystem.getOwner()
+                .getUserId()
+                .equals(user.getUserId());
+
+        if (isOwner) {
+            return true;
+        }
+
+        // Non-owners require a public, explicitly cloneable System.
+        return gameSystem.isPublic()
+                && gameSystem.isCloneable();
+    }
 
     /**
      * Creates an independent copy of a public cloneable Game System.
      *
-     * <p>The cloned Game System receives a new owner and fresh database
-     * identifiers. Only active System Terms, Option Groups, Option Values,
-     * and Stat Definitions are copied. Parent-child relationships are
-     * reconstructed using the identifiers of the newly created records.</p>
+     * <p>
+     * The cloned Game System receives a new owner and fresh database
+     * identifiers. Only active System Terms, Option Groups, Option Values, and
+     * Stat Definitions are copied. Parent-child relationships are reconstructed
+     * using the identifiers of the newly created records.</p>
      *
-     * <p>The new Game System is private and non-cloneable by default.
-     * The immediate source Game System and the user who originally added
-     * the source lineage are retained as provenance.</p>
+     * <p>
+     * The new Game System is private and non-cloneable by default. The
+     * immediate source Game System and the user who originally added the source
+     * lineage are retained as provenance.</p>
      *
      * @param gameSystemId identifier of the Game System being cloned
      * @param username username of the authenticated cloning user
@@ -321,16 +370,13 @@ public class GameSystemService {
 
         GameSystem sourceSystem = getGameSystemById(gameSystemId);
 
-        if (!sourceSystem.isPublic()
-                || !sourceSystem.isCloneable()) {
+        if (!canClone(sourceSystem, username)) {
 
             throw new SecurityException(
                     "This Game System is not available for cloning.");
         }
 
-
         // Create the independent Game System record.
-
         GameSystem clonedSystem = new GameSystem(
                 newOwner,
                 normalizeName(cloneName),
@@ -346,29 +392,23 @@ public class GameSystemService {
 
         clonedSystem.setClonedFromGameSystem(sourceSystem);
 
-
         // Preserve the first user in the clone lineage.
-
-        User originalAddedBy =
-                sourceSystem.getOriginalAddedBy() != null
-                        ? sourceSystem.getOriginalAddedBy()
-                        : sourceSystem.getOwner();
+        User originalAddedBy
+                = sourceSystem.getOriginalAddedBy() != null
+                ? sourceSystem.getOriginalAddedBy()
+                : sourceSystem.getOwner();
 
         clonedSystem.setOriginalAddedBy(originalAddedBy);
 
         clonedSystem = gameSystemRepository.save(clonedSystem);
 
-
         // Retrieve only active configuration from the source.
-
-        List<SystemTerm> sourceTerms =
-                systemTermRepository
+        List<SystemTerm> sourceTerms
+                = systemTermRepository
                         .findByGameSystemAndActiveTrueOrderByDisplayOrderAscSingularLabelAsc(
                                 sourceSystem);
 
-
         // Clone each configuration level and rebuild its hierarchy.
-
         Map<Long, SystemTerm> clonedTerms = cloneSystemTerms(sourceTerms, clonedSystem);
 
         Map<Long, OptionGroup> clonedGroups = cloneOptionGroups(sourceTerms, clonedTerms);
@@ -427,18 +467,16 @@ public class GameSystemService {
 
         List<OptionGroup> sourceGroups = new ArrayList<>();
 
-
         // First pass:
         // Create all active Groups without parent relationships.
-
         for (SystemTerm sourceTerm : sourceTerms) {
 
-            SystemTerm clonedTerm =
-                    clonedTerms.get(
+            SystemTerm clonedTerm
+                    = clonedTerms.get(
                             sourceTerm.getSystemTermId());
 
-            List<OptionGroup> termGroups =
-                    optionGroupRepository
+            List<OptionGroup> termGroups
+                    = optionGroupRepository
                             .findBySystemTermAndActiveTrueOrderByDisplayOrderAscGroupNameAsc(
                                     sourceTerm);
 
@@ -460,22 +498,20 @@ public class GameSystemService {
             }
         }
 
-
         // Second pass:
         // Rebuild parent Group relationships using cloned IDs.
-
         for (OptionGroup sourceGroup : sourceGroups) {
 
             if (sourceGroup.getParentOptionGroup() == null) {
                 continue;
             }
 
-            OptionGroup clonedGroup =
-                    clonedGroups.get(
+            OptionGroup clonedGroup
+                    = clonedGroups.get(
                             sourceGroup.getOptionGroupId());
 
-            OptionGroup clonedParent =
-                    clonedGroups.get(
+            OptionGroup clonedParent
+                    = clonedGroups.get(
                             sourceGroup
                                     .getParentOptionGroup()
                                     .getOptionGroupId());
@@ -494,7 +530,6 @@ public class GameSystemService {
         return clonedGroups;
     }
 
-
     /**
      * Copies active Option Values and rebuilds their parent Value
      * relationships.
@@ -509,21 +544,19 @@ public class GameSystemService {
 
         List<OptionValue> sourceValues = new ArrayList<>();
 
-
         // First pass:
         // Create all active Values without parent relationships.
-
         for (SystemTerm sourceTerm : sourceTerms) {
 
-            List<OptionGroup> sourceGroups =
-                    optionGroupRepository
+            List<OptionGroup> sourceGroups
+                    = optionGroupRepository
                             .findBySystemTermAndActiveTrueOrderByDisplayOrderAscGroupNameAsc(
                                     sourceTerm);
 
             for (OptionGroup sourceGroup : sourceGroups) {
 
-                OptionGroup clonedGroup =
-                        clonedGroups.get(
+                OptionGroup clonedGroup
+                        = clonedGroups.get(
                                 sourceGroup.getOptionGroupId());
 
                 if (clonedGroup == null) {
@@ -532,8 +565,8 @@ public class GameSystemService {
                             "Active Option Group clone is unavailable.");
                 }
 
-                List<OptionValue> groupValues =
-                        optionValueRepository
+                List<OptionValue> groupValues
+                        = optionValueRepository
                                 .findByOptionGroupAndActiveTrueOrderByDisplayOrderAscValueNameAsc(
                                         sourceGroup);
 
@@ -555,22 +588,20 @@ public class GameSystemService {
             }
         }
 
-
         // Second pass:
         // Rebuild parent Value relationships using cloned IDs.
-
         for (OptionValue sourceValue : sourceValues) {
 
             if (sourceValue.getParentOptionValue() == null) {
                 continue;
             }
 
-            OptionValue clonedValue =
-                    clonedValues.get(
+            OptionValue clonedValue
+                    = clonedValues.get(
                             sourceValue.getOptionValueId());
 
-            OptionValue clonedParent =
-                    clonedValues.get(
+            OptionValue clonedParent
+                    = clonedValues.get(
                             sourceValue
                                     .getParentOptionValue()
                                     .getOptionValueId());
@@ -587,7 +618,6 @@ public class GameSystemService {
         optionValueRepository.saveAll(clonedValues.values());
     }
 
-
     /**
      * Copies active Stat Definitions and rebuilds their parent Stat
      * relationships.
@@ -602,25 +632,23 @@ public class GameSystemService {
 
         List<StatDefinition> sourceStats = new ArrayList<>();
 
-
         // First pass:
         // Create all active Stats without parent relationships.
-
         for (SystemTerm sourceTerm : sourceTerms) {
 
-            SystemTerm clonedTerm =
-                    clonedTerms.get(
+            SystemTerm clonedTerm
+                    = clonedTerms.get(
                             sourceTerm.getSystemTermId());
 
-            List<StatDefinition> termStats =
-                    statDefinitionRepository
+            List<StatDefinition> termStats
+                    = statDefinitionRepository
                             .findBySystemTermAndActiveTrueOrderByDisplayOrderAscStatNameAsc(
                                     sourceTerm);
 
             for (StatDefinition sourceStat : termStats) {
 
-                StatDefinition clonedStat =
-                        new StatDefinition(
+                StatDefinition clonedStat
+                        = new StatDefinition(
                                 clonedTerm,
                                 null,
                                 sourceStat.getStatName(),
@@ -636,22 +664,20 @@ public class GameSystemService {
             }
         }
 
-
         // Second pass:
         // Rebuild parent Stat relationships using cloned IDs.
-
         for (StatDefinition sourceStat : sourceStats) {
 
             if (sourceStat.getParentStat() == null) {
                 continue;
             }
 
-            StatDefinition clonedStat =
-                    clonedStats.get(
+            StatDefinition clonedStat
+                    = clonedStats.get(
                             sourceStat.getStatDefinitionId());
 
-            StatDefinition clonedParent =
-                    clonedStats.get(
+            StatDefinition clonedParent
+                    = clonedStats.get(
                             sourceStat
                                     .getParentStat()
                                     .getStatDefinitionId());
@@ -668,17 +694,33 @@ public class GameSystemService {
         statDefinitionRepository.saveAll(clonedStats.values());
     }
 
-
-
-     // -------------------- Game System Deletion -------------------- //
+    // -------------------- Game System Deletion, Restoration, and Purging -------------------- //
 
     /**
-     * Deletes a game system owned by the specified authorized user.
+     * Soft-deletes a Game System owned by the specified authorized user.
      *
-     * @param gameSystemId identifier of the game system
+     * <p>
+     * The Game System remains in the database for restoration or permanent
+     * purging through the owner's Trash Bin. Its visibility is changed
+     * to private, and the deletion timestamp is recorded.
+     * </p>
+     *
+     * <p>
+     * Campaigns referencing the Game System are also made private without
+     * changing their ownership, active status, or deletion status.
+     * All Game System configuration records remain intact.
+     * </p>
+     *
+     * <p>
+     * Character privacy restrictions will be incorporated when the
+     * Character Management persistence layer is implemented.
+     * </p>
+     *
+     * @param gameSystemId identifier of the Game System
      * @param username username of the authenticated user
-     * @return name of the deleted game system
-     * @throws SecurityException if the user does not have permission to manage the game system
+     * @return name of the deleted Game System
+     * @throws SecurityException if the user lacks management permissions
+     * @throws IllegalArgumentException if the Game System is unavailable
      */
     @Transactional
     public String deleteGameSystem(
@@ -694,16 +736,177 @@ public class GameSystemService {
 
         requireOwner(gameSystem, user);
 
+        // Prevent repeated deletion of an already deleted Game System.
+        if (gameSystem.isDeleted()) {
+            throw new IllegalArgumentException(
+                    "Game System has already been deleted.");
+        }
+
         String deletedSystemName = gameSystem.getName();
 
-        gameSystemRepository.delete(gameSystem);
+        // Soft-delete the Game System.
+        gameSystem.setDeleted(true);
+        gameSystem.setDeletedAt(LocalDateTime.now());
+        gameSystem.setPublic(false);
+        gameSystem.setActive(false);
+
+        // Restrict dependent Campaigns without deleting them.
+        List<Campaign> campaigns =
+                campaignRepository.findByGameSystem_GameSystemId(
+                        gameSystemId);
+
+        for (Campaign campaign : campaigns) {
+            campaign.setPublic(false);
+        }
+
+        campaignRepository.saveAll(campaigns);
+        gameSystemRepository.save(gameSystem);
 
         return deletedSystemName;
     }
 
+        /**
+     * Returns a deleted Game System for owner-only review.
+     *
+     * @param gameSystemId identifier of the deleted Game System
+     * @param username authenticated username
+     * @return the deleted Game System
+     * @throws SecurityException if authorization fails
+     * @throws IllegalArgumentException if the Game System is not deleted
+     */
+    @Transactional(readOnly = true)
+    public GameSystem getDeletedGameSystemById(
+            Long gameSystemId,
+            String username) {
+
+        GameSystem gameSystem =
+                getManageableGameSystemById(gameSystemId, username);
+
+        if (!gameSystem.isDeleted()) {
+            throw new IllegalArgumentException(
+                    "Game System is not in the Trash Bin.");
+        }
+
+        return gameSystem;
+    }
+
+    /**
+     * Restores a soft-deleted Game System without making it
+     * publicly visible or active.
+     *
+     * <p>
+     * Associated Campaigns retain their current visibility,
+     * active status, and ownership.
+     * </p>
+     *
+     * @param gameSystemId identifier of the deleted Game System
+     * @param username authenticated owner's username
+     * @return name of the restored Game System
+     */
+    @Transactional
+    public String restoreGameSystem(
+            Long gameSystemId,
+            String username) {
+
+        GameSystem gameSystem =
+                getDeletedGameSystemById(gameSystemId, username);
+
+        String systemName = gameSystem.getName();
+
+        gameSystem.setDeleted(false);
+        gameSystem.setDeletedAt(null);
+        gameSystem.setPublic(false);
+        gameSystem.setActive(false);
+
+        gameSystemRepository.save(gameSystem);
+
+        return systemName;
+    }
+
+    /**
+     * Permanently purges a previously soft-deleted Game System.
+     *
+     * <p>
+     * Only the Game System owner may perform this operation.
+     * The exact confirmation phrase "PERMANENTLY DELETE"
+     * is required.
+     * </p>
+     *
+     * <p>
+     * Before removing the Game System, its dependent Character
+     * Options and Character Stats are deleted, and its Option
+     * Value parent relationships are cleared. This prevents
+     * restrictive foreign keys from blocking the deletion.
+     * </p>
+     *
+     * <p>
+     * Database cascading then removes the Game System's
+     * Terminology, Option Groups, Option Values, and Stat
+     * Definitions. Characters, Character Profiles, Campaigns,
+     * and Campaign Sections remain preserved.
+     * </p>
+     *
+     * <p>
+     * Cloudinary cleanup is coordinated separately by
+     * TrashBinService after a successful database commit.
+     * </p>
+     *
+     * @param gameSystemId identifier of the deleted Game System
+     * @param username authenticated owner's username
+     * @param confirmationPhrase required deletion confirmation
+     * @return name of the permanently deleted Game System
+     * @throws SecurityException if authorization fails
+     * @throws IllegalArgumentException if the Game System is not
+     *         deleted or the confirmation phrase is invalid
+     */
+    @Transactional
+    public String purgeGameSystem(
+            Long gameSystemId,
+            String username,
+            String confirmationPhrase) {
+
+        // Verify ownership and deleted status.
+        GameSystem gameSystem =
+                getDeletedGameSystemById(gameSystemId, username);
+
+        // Require exact confirmation.
+        if (!"PERMANENTLY DELETE".equals(confirmationPhrase)) {
+            throw new IllegalArgumentException(
+                    "Permanent deletion confirmation does not match.");
+        }
+
+        String systemName = gameSystem.getName();
+
+        // ---------------------------------------------------------
+        // Remove restrictive Game System dependencies.
+        // ---------------------------------------------------------
+
+        // Remove Character selections referencing this System's
+        // Option Values without deleting the Characters.
+        gameSystemPurgeRepository.deleteCharacterOptions(gameSystemId);
+
+        // Remove Character statistics referencing this System's
+        // Stat Definitions without deleting the Characters.
+        gameSystemPurgeRepository.deleteCharacterStats(gameSystemId);
+
+        // Clear Option Value parent relationships so their
+        // restrictive self-referencing FK cannot block deletion.
+        gameSystemPurgeRepository.clearOptionValueParents(gameSystemId);
+
+        // ---------------------------------------------------------
+        // Permanently delete the Game System.
+        // ---------------------------------------------------------
+
+        // Existing foreign-key cascades remove System Terms,
+        // Option Groups, Option Values, and Stat Definitions.
+        // Campaigns and Characters retain their independent records.
+        gameSystemRepository.delete(gameSystem);
+        gameSystemRepository.flush();
+
+        return systemName;
+    }
+
     // -------------------- User and Permission Checks -------------------- //
-
-
     /**
      * Retrieves an application user by username.
      *
@@ -719,11 +922,12 @@ public class GameSystemService {
     }
 
     /**
-     * Verifies that the specified user has permission to manage
-     * Game System records.
+     * Verifies that the specified user has permission to manage Game System
+     * records.
      *
      * @param user user whose role is evaluated
-     * @throws SecurityException if the user does not have sufficient permissions
+     * @throws SecurityException if the user does not have sufficient
+     * permissions
      */
     private void requireGameSystemManagementRole(User user) {
 
@@ -735,11 +939,13 @@ public class GameSystemService {
     }
 
     /**
-     * Verifies that the specified user has permission to manage the game system.
-     *clear
+     * Verifies that the specified user has permission to manage the game
+     * system. clear
+     *
      * @param gameSystem game system being modified
      * @param user authenticated user
-     * @throws SecurityException if the user does not have permission to manage the game system
+     * @throws SecurityException if the user does not have permission to manage
+     * the game system
      */
     private void requireOwner(GameSystem gameSystem, User user) {
 
@@ -752,10 +958,7 @@ public class GameSystemService {
         }
     }
 
-
     // -------------------- Input Normalization -------------------- //
-
-
     /**
      * Normalizes and validates a game system name.
      *
@@ -779,7 +982,7 @@ public class GameSystemService {
 
         return normalizedValue;
     }
-    
+
     /**
      * Normalizes an optional text field with a maximum length.
      *
@@ -834,9 +1037,7 @@ public class GameSystemService {
         return value.trim();
     }
 
-
     // -------------------- Game System Management Role -------------------- //
-
     /**
      * Determines whether the user has Game System management permissions.
      *
@@ -850,4 +1051,4 @@ public class GameSystemService {
         return GAME_DESIGNER_ROLE.equals(roleName)
                 || GAME_ADMIN_ROLE.equals(roleName);
     }
-    }
+}

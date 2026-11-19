@@ -1,7 +1,9 @@
 package com.danlouis.ttrpgmanager.controller;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 import org.springframework.security.core.Authentication;
@@ -13,7 +15,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.danlouis.ttrpgmanager.entity.Campaign;
 import com.danlouis.ttrpgmanager.form.RegistrationForm;
+import com.danlouis.ttrpgmanager.service.CampaignService;
 import com.danlouis.ttrpgmanager.service.GameSystemService;
 import com.danlouis.ttrpgmanager.service.UserService;
 
@@ -34,15 +38,19 @@ public class UserController {
 
     private final UserService userService;
     private final GameSystemService gameSystemService;
+    private final CampaignService campaignService;
 
     /**
      * Creates a UserController with the required user service.
      *
      * @param userService service used to perform user account operations
+     * @param gameSystemService service used to perform game system operations
+     * @param campaignService service used to perform campaign operations
      */
-    public UserController(UserService userService, GameSystemService gameSystemService) {
+    public UserController(UserService userService, GameSystemService gameSystemService, CampaignService campaignService) {
         this.userService = userService;
         this.gameSystemService = gameSystemService;
+        this.campaignService = campaignService;
     }
 
     /**
@@ -58,7 +66,7 @@ public class UserController {
     public String showRegistrationForm(Model model, Authentication authentication) {
 
         // If user is already authenticated, redirect to the dashboard;
-        
+
         if (authentication != null && authentication.isAuthenticated()) {
             return "redirect:/dashboard";
         }
@@ -175,6 +183,7 @@ public class UserController {
             Authentication authentication,
             Model model) {
 
+        // -------------------- Game Systems -------------------- //
         boolean isGameDesigner =
                 authentication.getAuthorities()
                         .stream()
@@ -196,9 +205,38 @@ public class UserController {
                     gameSystemService.getPublicGameSystems());
         }
 
-        model.addAttribute(
-                "campaigns",
-                Collections.emptyList());
+        // -------------------- Campaigns -------------------- //
+
+        boolean canManageCampaigns =
+                authentication.getAuthorities()
+                        .stream()
+                        .anyMatch(authority ->
+                                authority.getAuthority().equals("ROLE_GAME_MASTER")
+                                || authority.getAuthority().equals("ROLE_GAME_DESIGNER")
+                                || authority.getAuthority().equals("ROLE_ADMINISTRATOR"));
+
+        // Use Campaign IDs to prevent duplicate records.
+        Map<Long, Campaign> dashboardCampaigns = new LinkedHashMap<>();
+
+        // Include owned Campaigns for users with management roles.
+        if (canManageCampaigns) {
+
+            for (Campaign campaign :
+                    campaignService.getOwnedCampaigns(authentication.getName())) {
+
+                dashboardCampaigns.put(campaign.getCampaignId(), campaign);
+            }
+        }
+
+            // Retrieve Campaigns belonging to the authenticated user.
+            model.addAttribute(
+                    "campaigns",
+                    campaignService.getOwnedCampaigns(authentication.getName()));
+
+            model.addAttribute(
+                    "campaigns",
+                    new java.util.ArrayList<>(dashboardCampaigns.values()));
+
 
         model.addAttribute(
                 "characters",

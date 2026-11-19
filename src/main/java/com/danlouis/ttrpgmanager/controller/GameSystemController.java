@@ -73,13 +73,13 @@ public class GameSystemController {
      * @param optionValueService service used to manage option values
      * @param statDefinitionService service used to manage stat definitions
      * @param imageService service used to manage images
-     * 
+     *
      */
     public GameSystemController(GameSystemService gameSystemService, SystemTermService systemTermService,
                                 OptionGroupService optionGroupService, OptionValueService optionValueService,
                                 StatDefinitionService statDefinitionService,
                                 ImageService imageService) {
-                                    
+
         this.gameSystemService = gameSystemService;
         this.systemTermService = systemTermService;
         this.optionGroupService = optionGroupService;
@@ -89,7 +89,7 @@ public class GameSystemController {
     }
 
     // -------------------- Game System Browsing and Retrieval -------------------- //
-    
+
     /**
      * Displays the public Game Systems index page.
      *
@@ -110,12 +110,8 @@ public class GameSystemController {
 
         for (GameSystem gameSystem : gameSystems) {
 
-            imageService
-                    .getGameSystemImage(gameSystem.getGameSystemId())
-                    .ifPresent(image ->
-                            gameSystemImages.put(
-                                    gameSystem.getGameSystemId(),
-                                    image));
+            imageService.getGameSystemImage(gameSystem.getGameSystemId())
+                    .ifPresent(image -> gameSystemImages.put(gameSystem.getGameSystemId(), image));
         }
 
         model.addAttribute("gameSystems", gameSystems);
@@ -132,7 +128,7 @@ public class GameSystemController {
                     "message",
                     "You are not authorized to modify this Game System.");
         }
-        
+
         return "systems/index";
     }
 
@@ -143,6 +139,7 @@ public class GameSystemController {
      *
      * @param gameSystemId identifier of the requested game system
      * @param returnUrl the URL to return to after viewing the game system
+     * @param trashReview indicates if the game system is being viewed from the trash review context
      * @param authentication current authentication information
      * @param request the HTTP servlet request
      * @param model model used to supply the game system
@@ -152,6 +149,7 @@ public class GameSystemController {
     public String showGameSystem(
             @PathVariable Long gameSystemId,
             @RequestParam(required = false) String returnUrl,
+            @RequestParam (defaultValue= "false") boolean trashReview,
             Authentication authentication,
             HttpServletRequest request,
             Model model) {
@@ -166,11 +164,64 @@ public class GameSystemController {
 
             boolean canClone = gameSystemService.canClone(gameSystem, username);
 
+            // Deleted records are accessible only through owner-authorized
+            // read-only review.
+            if (gameSystem.isDeleted()) {
+
+                if (!trashReview || !isOwner) {
+                    return UNAVAILABLE_REDIRECT;
+                }
+
+            } else if (trashReview) {
+
+                // Ordinary Game Systems must use the normal profile.
+                return UNAVAILABLE_REDIRECT;
+            }
+
+            // Suppress all editing and cloning controls during review.
+            boolean canManageProfile = isOwner && !trashReview;
+            boolean canCloneProfile = canClone && !trashReview;
+
             if (!gameSystem.isPublic() && !isOwner) {
                 return UNAVAILABLE_REDIRECT;
             }
 
             model.addAttribute("gameSystem", gameSystem);
+
+            // =====================================================
+            // Cloned Game System Attribution
+            // =====================================================
+
+            GameSystem sourceSystem =
+                    gameSystem.getClonedFromGameSystem();
+
+            // Default to no source attribution.
+            String sourceName = null;
+            String sourceUrl = null;
+            String sourceAddedBy = null;
+
+            if (sourceSystem != null && !sourceSystem.isDeleted()) {
+
+                // A source is accessible when it is public or
+                // the current user is its record owner.
+                boolean canViewSource = sourceSystem.isPublic()
+                        || gameSystemService.isOwner(sourceSystem, username);
+
+                if (canViewSource) {
+
+                    sourceName = sourceSystem.getName();
+
+                    sourceUrl = "/systems/"
+                            + sourceSystem.getGameSystemId();
+
+                    sourceAddedBy = sourceSystem.getOwner()
+                            .getUsername();
+                }
+            }
+
+            model.addAttribute("sourceName", sourceName);
+            model.addAttribute("sourceUrl", sourceUrl);
+            model.addAttribute("sourceAddedBy", sourceAddedBy);
 
             model.addAttribute(
                     "gameSystemImage",
@@ -242,7 +293,7 @@ public class GameSystemController {
                     }
 
                 }
-                
+
                 // Retrieve stat definitions for the system term if it has stats
                 if (systemTerm.isHasStats()) {
 
@@ -252,7 +303,7 @@ public class GameSystemController {
                     statDefinitionsByTerm.put(systemTerm.getSystemTermId(), statDefinitions);
                 }
             }
-            
+
             // Add option groups and values to the model
             model.addAttribute("optionGroupsByTerm", optionGroupsByTerm);
             model.addAttribute("optionValuesByGroup", optionValuesByGroup);
@@ -260,21 +311,24 @@ public class GameSystemController {
             // Add child option groups and values to the model
             model.addAttribute("childGroupsByParentGroup", childGroupsByParentGroup);
             model.addAttribute("childValuesByParentValue", childValuesByParentValue);
-            
+
             // Add stat definitions to the model for the entire system
             model.addAttribute("statDefinitionsBySystem", statDefinitionsByTerm);
-            
+
             // Add stat definitions to the model for each term
             model.addAttribute("statDefinitionsByTerm", statDefinitionsByTerm);
-            
-            // Add flag indicating if there are configured options to the model
-            model.addAttribute("hasConfiguredOptions", hasConfiguredOptions);            
 
-            // Add ownership flag to the model
-            model.addAttribute("canManage", isOwner);
+            // Add flag indicating if there are configured options to the model
+            model.addAttribute("hasConfiguredOptions", hasConfiguredOptions);
+
+            // Add ownership and clone permission flags to the model
+            model.addAttribute("canManage", canManageProfile);
 
             // Add clone permission flag to the model
-            model.addAttribute("canClone", canClone);
+            model.addAttribute("canClone", canCloneProfile);
+
+            // Add trash bin review flag to the model
+            model.addAttribute("trashReview", trashReview);
 
             // Add suggested clone name to the model
             model.addAttribute("suggestedCloneName", buildSuggestedCloneName(gameSystem.getName()));
@@ -555,7 +609,7 @@ public class GameSystemController {
     /**
      * Deletes a game system owned by the authenticated user when the
      * user has Game System management permissions.
-     * 
+     *
      * @param gameSystemId identifier of the game system
      * @param returnUrl optional page to return to after deletion
      * @param authentication current authentication information
@@ -577,8 +631,12 @@ public class GameSystemController {
 
             String safeReturnUrl = isValidReturnUrl(returnUrl) ? returnUrl : getReturnUrl(request);
 
-            redirectAttributes.addFlashAttribute("deletedSystemName", deletedSystemName);
-            
+            redirectAttributes.addFlashAttribute(
+                "message",
+                "Game System \"" + deletedSystemName
+                + "\" moved to the Trash Bin.");
+
+
             return "redirect:" + safeReturnUrl;
 
         } catch (SecurityException exception) {
