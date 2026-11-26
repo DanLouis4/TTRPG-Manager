@@ -50,7 +50,7 @@
         <!-- Game Systems                                              -->
         <!-- ========================================================= -->
 
-        <section class="container rpgm-dashboard-section" aria-labelledby="dashboard-systems-title">
+        <section sec:authorize="hasAnyRole('GAME_DESIGNER', 'ADMINISTRATOR')" class="container rpgm-dashboard-section" aria-labelledby="dashboard-systems-title">
 
             <div class="rpgm-dashboard-section-heading text-center">
                 <span class="rpgm-dashboard-section-icon" aria-hidden="true">
@@ -94,7 +94,7 @@
         <!-- Campaigns                                                 -->
         <!-- ========================================================= -->
 
-        <section class="container rpgm-dashboard-section" aria-labelledby="dashboard-campaigns-title">
+        <section sec:authorize="hasAnyRole('GAME_MASTER','GAME_DESIGNER','ADMINISTRATOR')" class="container rpgm-dashboard-section" aria-labelledby="dashboard-campaigns-title">
 
             <div class="rpgm-dashboard-section-heading text-center">
                 <span class="rpgm-dashboard-section-icon" aria-hidden="true">
@@ -117,7 +117,7 @@
             </div>
 
             <div class="rpgm-dashboard-actions">
-                <div sec:authorize="hasAnyRole('GAME_DESIGNER', 'ADMINISTRATOR')">
+                <div sec:authorize="hasAnyRole('GAME_DESIGNER', 'GAME_MASTER', 'ADMINISTRATOR')">
                     <a class="btn rpgm-dashboard-create"
                        th:href="@{/campaigns/create}">
                         <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
@@ -140,22 +140,30 @@
 
             <div class="rpgm-dashboard-section-heading text-center">
                 <span class="rpgm-dashboard-section-icon" aria-hidden="true">
-                    <i class="bi bi-person-badge"></i>
+                    <i class="bi bi-map"></i>
                 </span>
                 <h2 id="dashboard-characters-title" class="h4 text-uppercase mb-1">Characters</h2>
 
-                <p sec:authorize="hasAnyRole('PLAYER', 'GAME_MASTER', 'GAME_DESIGNER')"
-                   class="rpgm-dashboard-subtitle fst-italic mb-0">Owned Characters</p>
+                <p sec:authorize="isAuthenticated()"
+                   class="rpgm-dashboard-subtitle fst-italic mb-0">Owned and Available Characters</p>
 
                 <p sec:authorize="hasRole('ADMINISTRATOR')"
                    class="rpgm-dashboard-subtitle fst-italic mb-0">Character Administration</p>
             </div>
 
             <div class="rpgm-dashboard-table">
+                <!-- Temporary table presentation for Character READ verification. -->
                 <div th:replace="~{fragments/character/list :: characterList(${characters})}"></div>
             </div>
 
-            <div class="rpgm-dashboard-actions rpgm-dashboard-actions-end">
+            <div class="rpgm-dashboard-actions">
+                <div sec:authorize="isAuthenticated()">
+                    <a class="btn rpgm-dashboard-create"
+                       th:href="@{/characters/create}">
+                        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                        Create Character
+                    </a>
+                </div>
                 <a th:href="@{/characters}" class="btn rpgm-dashboard-show-more">
                     View All Characters
                     <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
@@ -163,8 +171,6 @@
             </div>
 
         </section>
-
-    </section>
 
 </body>
 </html>

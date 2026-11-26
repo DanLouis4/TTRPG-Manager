@@ -4,6 +4,10 @@
 
 <head>
     <title>Characters</title>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/custom-game-systems.css}">
+        <link rel="stylesheet" th:href="@{/css/custom-characters.css}">
+    </th:block>
 </head>
 
 
@@ -32,10 +36,12 @@
                         </h1>
 
                         <p class="lead mb-0">
-                            Discover characters created across different game systems and campaigns, or create one of your own and begin building their story.
+                            Discover characters created across different game systems and campaigns.<br>
 
                             <span sec:authorize="isAnonymous()">
-                               Or <a class="rpgm-link" th:href="@{/register}">sign up</a> to create and configure your own.
+                                <a class="rpgm-gallery-hero-link" th:href="@{/login}">Sign in</a>
+                                or <a class="rpgm-gallery-hero-link" th:href="@{/register}">Sign up as a Player</a>
+                                to create one of your own and begin building their story.
                             </span>
                         </p>
                     </div>
@@ -46,7 +52,7 @@
                         th:href="@{/characters/create}">
 
                             <i class="bi bi-plus-circle me-1"></i>
-                            Add a Character
+                            Create New Character
 
                         </a>
 
@@ -64,7 +70,9 @@
 
         <section class="rpgm-gallery-content">
 
-            <!-- Page Feedback -->
+            <div th:if="${message}" class="alert alert-success" role="status" th:text="${message}"></div>
+
+        <!-- Page Feedback -->
             <div th:if="${deletedCharacterName != null}"
                 class="alert alert-warning"
                 role="alert">
@@ -137,13 +145,8 @@
     <!-- ========================================================= -->
 
     <div class="container pb-5">
-    <!-- Include Character Grid
-       
-        <div th:replace=
-            "~{fragments/character/grid :: characterGrid(${characters})}">
-        </div>
-
-    -->
+        <!-- Character gallery; Dashboard list fragment remains unchanged. -->
+        <div th:replace="~{fragments/character/grid :: characterGrid(${characters})}"></div>
     </div>
 
     </section>

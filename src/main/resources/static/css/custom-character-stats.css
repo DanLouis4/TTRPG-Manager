@@ -1,0 +1,183 @@
+/* Hierarchical Character Statistics: matches RPGM parchment/gold conventions. */
+.rpgm-character-stats-form { padding: 1.25rem; }
+.rpgm-character-stats-section { border-bottom: 1px solid #cba975; padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+.rpgm-character-stats-section:last-of-type { border-bottom: none; }
+.rpgm-character-stats-section h2 { color: #51341f; font-variant: small-caps; font-size: 1.45rem; margin: 0 0 .65rem; }
+.rpgm-character-stats-term-description { color: #64472f; margin-bottom: 1.15rem; }
+.rpgm-character-stats-hierarchy { display: grid; gap: 1rem; }
+.rpgm-character-stat-node { min-width: 0; background: rgba(255,249,229,.56); border: 1px solid #d4bd93; border-left: 3px solid #a66e38; padding: 1rem; color: #51341f; }
+.rpgm-character-stat-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.rpgm-character-stat-heading label { color: #51341f; font-variant: small-caps; font-size: 1.1rem; margin: 0; flex: 1; }
+.rpgm-character-stat-heading input { width: 110px; flex: 0 0 110px; border-radius: 0; }
+.rpgm-character-stat-abbreviation { color: #795b3d; font-size: .85em; }
+.rpgm-character-stat-description { color: #6d5037; font-size: .9rem; margin: .55rem 0 .8rem; line-height: 1.5; }
+.rpgm-character-stat-children { container-type: inline-size; margin-top: .85rem; border-top: 1px solid #d4bd93; padding-top: .7rem; }
+.rpgm-character-stat-children summary { color: #80532d; font-variant: small-caps; cursor: pointer; font-size: .94rem; padding: .2rem 0 .55rem; }
+.rpgm-character-stat-children summary:focus-visible { outline: 2px solid #9a6b32; outline-offset: 2px; }
+.rpgm-character-stat-child-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); /* safe fallback */
+    gap: .8rem;
+    padding: .35rem 0 0;
+    align-items: stretch;
+}
+/* Preferred distribution: 1–4 follow the count; 5/6/9 use 3; other counts use 4. */
+.rpgm-character-stat-child-grid[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+.rpgm-character-stat-child-grid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rpgm-character-stat-child-grid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rpgm-character-stat-child-grid[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Compact child cards use full-width inputs instead of squeezing labels beside fields. */
+.rpgm-character-stat-child .rpgm-character-stat-heading { flex-direction: column; align-items: stretch; gap: .45rem; }
+.rpgm-character-stat-child .rpgm-character-stat-heading input { width: 100%; flex: 0 0 auto; min-width: 0; }
+/* Container queries follow the actual section width, including nested stat groups. */
+@container (max-width: 790px) {
+    .rpgm-character-stat-child-grid[data-columns="3"],
+    .rpgm-character-stat-child-grid[data-columns="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 430px) {
+    .rpgm-character-stat-child-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+.rpgm-character-stat-child .rpgm-character-stat-node { height: 100%; padding: .85rem; background: rgba(255,252,240,.7); }
+.rpgm-character-stat-child .rpgm-character-stat-heading label { font-size: 1rem; }
+.rpgm-character-stat-child .rpgm-character-stat-description { margin-bottom: 0; }
+.rpgm-character-stats-form .rpgm-character-config-actions { display: flex; justify-content: flex-end; gap: .65rem; margin-top: 1rem; }
+@media (max-width: 700px) { .rpgm-character-stat-heading input { width: 90px; flex-basis: 90px; } .rpgm-character-stat-child .rpgm-character-stat-heading input { width: 100%; flex-basis: auto; } }
+
+/* Independent root Stats occupy three columns, in Game Designer display order.
+   A parent node interrupts the run and stays full width. */
+.rpgm-character-stat-standalone-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .8rem;
+    align-items: stretch;
+}
+.rpgm-character-stat-standalone-item { min-width: 0; }
+.rpgm-character-stat-standalone-item > .rpgm-character-stat-node { height: 100%; }
+.rpgm-character-stat-standalone-item .rpgm-character-stat-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .45rem;
+}
+.rpgm-character-stat-standalone-item .rpgm-character-stat-heading input {
+    width: 100%;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+.rpgm-character-stat-standalone-item .rpgm-character-stat-heading label { font-size: 1rem; }
+@media (max-width: 1000px) {
+    .rpgm-character-stat-standalone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+    .rpgm-character-stat-standalone-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* v6.4: All root definitions, including those with children, follow the
+   Game Designer's display order in one three-column grid. A nested Stat
+   remains inside its parent card rather than consuming a separate column. */
+.rpgm-character-stats-root-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .8rem;
+    align-items: stretch;
+}
+.rpgm-character-stat-root-grid-item { min-width: 0; }
+.rpgm-character-stat-root-grid-item > .rpgm-character-stat-node { height: 100%; }
+/* Keep all inputs readable in the narrower columns. */
+.rpgm-character-stat-root-grid-item .rpgm-character-stat-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .45rem;
+}
+.rpgm-character-stat-root-grid-item .rpgm-character-stat-heading input {
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+}
+/* A parent column is not wide enough for an additional multi-column grid. */
+.rpgm-character-stats-root-grid .rpgm-character-stat-child-grid,
+.rpgm-character-stats-root-grid .rpgm-character-stat-child-grid[data-columns] {
+    grid-template-columns: minmax(0, 1fr);
+}
+.rpgm-character-stats-root-grid .rpgm-character-stat-child .rpgm-character-stat-node {
+    padding: .65rem;
+}
+@media (max-width: 900px) {
+    .rpgm-character-stats-root-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .rpgm-character-stats-root-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Compact terminology sections: lone root stats share the row (up to three),
+   while sections containing multiple roots retain the full configuration width.
+   Natural grid placement follows the Game Designer's term display order. */
+.rpgm-character-stats-term-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem .8rem;
+    align-items: stretch;
+}
+.rpgm-character-stats-term-grid > .rpgm-character-stats-section {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 1rem;
+}
+.rpgm-character-stats-term-grid > .rpgm-character-stats-section-single {
+    grid-column: span 1;
+    border-bottom: 0;
+    padding: 0;
+}
+.rpgm-character-stats-section-single .rpgm-character-stats-root-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+.rpgm-character-stats-section-single h2 { font-size: 1.15rem; }
+.rpgm-character-stats-section-single .rpgm-character-stats-term-description {
+    font-size: .87rem;
+    margin-bottom: .6rem;
+}
+.rpgm-character-stats-section-single .rpgm-character-stat-node { height: 100%; }
+@media (max-width: 900px) {
+    .rpgm-character-stats-term-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .rpgm-character-stats-term-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Uniform rhythm across three adjacent parent cards and their child rows.
+   Fixed collapsed descriptions prevent independent columns from drifting. */
+.rpgm-character-stats-root-grid .rpgm-character-stat-root-grid-item > .rpgm-character-stat-node {
+    display:flex;
+    flex-direction:column;
+    min-height:100%;
+}
+.rpgm-character-stats-root-grid .rpgm-character-stat-root-grid-item > .rpgm-character-stat-node > .rpgm-character-stat-description {
+    line-height:1.45;
+    min-height:4.35em;
+    max-height:4.35em;
+    overflow:hidden;
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+}
+.rpgm-character-stats-root-grid .rpgm-character-stat-root-grid-item > .rpgm-character-stat-node > .rpgm-character-stat-children {
+    width:100%;
+}
+.rpgm-character-stats-root-grid .rpgm-character-stat-child-grid {
+    grid-auto-rows:minmax(10.5rem,auto);
+}
+.rpgm-character-stats-root-grid .rpgm-character-stat-child > .rpgm-character-stat-node {
+    min-height:10.5rem;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+}
+.rpgm-character-stats-root-grid .rpgm-character-stat-child .rpgm-character-stat-description {
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    line-height:1.45;
+    max-height:4.35em;
+}

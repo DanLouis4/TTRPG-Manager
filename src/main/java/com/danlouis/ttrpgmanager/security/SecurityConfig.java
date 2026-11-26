@@ -68,6 +68,31 @@ public class SecurityConfig {
                         .permitAll()
 
                         // ---------------------------------------------------------
+                        // Protected Management Routes (MUST precede public wildcards)
+                        // ---------------------------------------------------------
+                        .requestMatchers(
+                                "/systems/create",
+                                "/systems/*/edit",
+                                "/systems/*/delete",
+                                "/systems/*/terms/**")
+                        .hasAnyRole("GAME_DESIGNER", "ADMINISTRATOR")
+
+                        .requestMatchers(
+                                "/campaigns/create",
+                                "/campaigns/*/edit",
+                                "/campaigns/*/delete")
+                        .hasAnyRole(
+                                "GAME_MASTER",
+                                "GAME_DESIGNER",
+                                "ADMINISTRATOR")
+
+                        .requestMatchers(
+                                "/characters/create",
+                                "/characters/*/edit",
+                                "/characters/*/delete")
+                        .authenticated()
+
+                        // ---------------------------------------------------------
                         // Public Module and Profile Browsing
                         // ---------------------------------------------------------
                         .requestMatchers(
@@ -79,37 +104,6 @@ public class SecurityConfig {
                                 "/characters",
                                 "/characters/*")
                         .permitAll()
-
-                        // ---------------------------------------------------------
-                        // Game System Management
-                        // ---------------------------------------------------------
-                        .requestMatchers(
-                                "/systems/create",
-                                "/systems/*/edit",
-                                "/systems/*/delete",
-                                "/systems/*/terms/**")
-                        .hasAnyRole("GAME_DESIGNER", "ADMINISTRATOR")
-
-                        // ---------------------------------------------------------
-                        // Campaign Management
-                        // ---------------------------------------------------------
-                        .requestMatchers(
-                                "/campaigns/create",
-                                "/campaigns/*/edit",
-                                "/campaigns/*/delete")
-                        .hasAnyRole(
-                                "GAME_MASTER",
-                                "GAME_DESIGNER",
-                                "ADMINISTRATOR")
-
-                        // ---------------------------------------------------------
-                        // Character Management
-                        // ---------------------------------------------------------
-                        .requestMatchers(
-                                "/characters/create",
-                                "/characters/*/edit",
-                                "/characters/*/delete")
-                        .authenticated()
 
                         // ---------------------------------------------------------
                         // All Remaining Requests

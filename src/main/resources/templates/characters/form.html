@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/defaultTemplate}">
+
+<head>
+
+    <title th:text="${formMode == 'edit'
+            ? 'Editing ' + characterForm.characterName
+            : 'Create Character'}">
+        Character
+    </title>
+
+    <!-- Shared Game System Form Styles: use the same visual language and layout. -->
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/custom-game-systems.css}">
+        <link rel="stylesheet" th:href="@{/css/custom-characters.css}">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+    </th:block>
+
+</head>
+
+<body>
+
+<main layout:fragment="content" class="rpgm-system-config-page flex-grow-1">
+
+    <div class="container py-4 rpgm-system-config">
+
+        <!-- ========================================================= -->
+        <!-- Page Heading                                              -->
+        <!-- ========================================================= -->
+
+        <div class="mb-4 rpgm-config-heading">
+
+            <p class="rpgm-config-eyebrow text-uppercase small mb-1">
+                Character Foundation
+            </p>
+
+            <h1 class="mt-2 mb-1"
+                th:text="${formMode == 'edit'
+                        ? 'Edit ' + characterForm.characterName
+                        : 'Create Character'}">
+                Create Character
+            </h1>
+
+            <p class="rpgm-config-intro"
+               th:text="${formMode == 'edit'
+                        ? 'Refine the core identity and presentation of ' + characterForm.characterName + '.'
+                        : 'Define the basic identity and presentation of a new Character.'}">
+                Define the basic identity and presentation of a new Character.
+            </p>
+
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- Character Form                                            -->
+        <!-- ========================================================= -->
+
+        <div class="card rpgm-system-form-card">
+
+            <div class="card-header">
+                <strong th:text="${formMode == 'edit'
+                        ? 'Character Information'
+                        : 'New Character'}">
+                    New Character
+                </strong>
+            </div>
+
+            <div class="card-body">
+
+                <form th:object="${characterForm}"
+                      th:action="${formMode == 'edit'
+                            ? '/characters/' + characterId + '/edit'
+                            : '/characters/create'}"
+                      method="post">
+
+                    <!-- ================================================= -->
+                    <!-- Form-Level Errors                                 -->
+                    <!-- ================================================= -->
+
+                    <div th:if="${#fields.hasGlobalErrors()}"
+                         class="alert alert-danger"
+                         role="alert">
+                        <div th:each="error : ${#fields.globalErrors()}"
+                             th:text="${error}">
+                            Unable to save Character.
+                        </div>
+                    </div>
+
+                    <div class="rpgm-character-form-content rpgm-character-form-edit-layout">
+                        <div class="rpgm-character-form-fields">
+
+                    <!-- ================================================= -->
+                    <!-- Game System                                       -->
+                    <!-- ================================================= -->
+
+                    <div class="mb-3">
+
+                        <label for="gameSystemId" class="form-label fw-semibold">
+                            Game System *
+                        </label>
+
+                        <!-- Preserve the original Game System when editing. -->
+                        <input th:if="${formMode == 'edit'}"
+                               type="hidden"
+                               th:field="*{gameSystemId}">
+
+                        <p th:if="${formMode == 'edit'}"
+                           class="form-control-plaintext fw-semibold"
+                           th:text="${selectedGameSystem.name}">
+                            Game System
+                        </p>
+
+                        <select th:if="${formMode != 'edit'}"
+                                id="gameSystemId"
+                                th:field="*{gameSystemId}"
+                                class="form-select"
+                                th:classappend="${#fields.hasErrors('gameSystemId')} ? ' is-invalid' : ''"
+                                required>
+                            <option value="">Select a Game System</option>
+                            <option th:each="system : ${gameSystems}"
+                                    th:value="${system.gameSystemId}"
+                                    th:text="${system.name}">
+                                Game System
+                            </option>
+                        </select>
+
+                        <div th:if="${#fields.hasErrors('gameSystemId')}"
+                             th:errors="*{gameSystemId}"
+                             class="invalid-feedback">
+                            Game System validation error.
+                        </div>
+
+                        <div class="form-text">
+                            Select the Game System whose definitions will govern this Character.
+                            The Game System cannot be changed after creation.
+                        </div>
+
+                    </div>
+
+                    <!-- ================================================= -->
+                    <!-- Character Name                                    -->
+                    <!-- ================================================= -->
+
+                    <div class="mb-3">
+
+                        <label for="characterName" class="form-label fw-semibold">
+                            Character Name *
+                        </label>
+
+                        <input type="text"
+                               id="characterName"
+                               th:field="*{characterName}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('characterName')} ? ' is-invalid' : ''"
+                               maxlength="150"
+                               placeholder="Enter Character name"
+                               required>
+
+                        <div th:if="${#fields.hasErrors('characterName')}"
+                             th:errors="*{characterName}"
+                             class="invalid-feedback">
+                            Character name validation error.
+                        </div>
+
+                    </div>
+
+                    <!-- ================================================= -->
+                    <!-- Classification and Visibility                     -->
+                    <!-- ================================================= -->
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="characterType" class="form-label fw-semibold">
+                                Character Type *
+                            </label>
+
+                            <select id="characterType"
+                                    th:field="*{characterType}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('characterType')} ? ' is-invalid' : ''"
+                                    required>
+                                <option value="Player_Character">Player Character</option>
+                                <option value="NPC">NPC</option>
+                                <option value="Monster">Monster</option>
+                            </select>
+
+                            <div th:if="${#fields.hasErrors('characterType')}"
+                                 th:errors="*{characterType}"
+                                 class="invalid-feedback">
+                                Character Type validation error.
+                            </div>
+
+                            <div class="form-text">
+                                Classify the Character as a Player Character, NPC, or Monster.
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="visibility" class="form-label fw-semibold">
+                                Visibility *
+                            </label>
+
+                            <select id="visibility"
+                                    th:field="*{visibility}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('visibility')} ? ' is-invalid' : ''"
+                                    required>
+                                <option value="Public">Public</option>
+                                <option value="Private">Private</option>
+                                <option value="Campaign_Only">Campaign Only</option>
+                            </select>
+
+                            <div th:if="${#fields.hasErrors('visibility')}"
+                                 th:errors="*{visibility}"
+                                 class="invalid-feedback">
+                                Visibility validation error.
+                            </div>
+
+                            <div class="form-text">
+                                Campaign-only access will be enforced when campaign membership is implemented.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ================================================= -->
+                    <!-- Character Profile                                 -->
+                    <!-- ================================================= -->
+                    <h2 class="h5 mt-4 mb-3">Character Profile (Optional)</h2>
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-semibold">Description</label>
+                        <textarea id="description" th:field="*{description}" rows="4"
+                                  class="form-control" placeholder="Character biography or summary"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="age" class="form-label fw-semibold">Age</label>
+                            <input type="text" id="age" th:field="*{age}" maxlength="50"
+                                   class="form-control" th:classappend="${#fields.hasErrors('age')} ? ' is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('age')}" th:errors="*{age}"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="gender" class="form-label fw-semibold">Gender</label>
+                            <input type="text" id="gender" th:field="*{gender}" maxlength="100"
+                                   class="form-control" th:classappend="${#fields.hasErrors('gender')} ? ' is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="height" class="form-label fw-semibold">Height</label>
+                            <input type="text" id="height" th:field="*{height}" maxlength="50"
+                                   class="form-control" th:classappend="${#fields.hasErrors('height')} ? ' is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('height')}" th:errors="*{height}"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="weight" class="form-label fw-semibold">Weight</label>
+                            <input type="text" id="weight" th:field="*{weight}" maxlength="50"
+                                   class="form-control" th:classappend="${#fields.hasErrors('weight')} ? ' is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('weight')}" th:errors="*{weight}"></div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="specialCharacteristics" class="form-label fw-semibold">Special Characteristics</label>
+                        <textarea id="specialCharacteristics" th:field="*{specialCharacteristics}"
+                                  rows="3" class="form-control"></textarea>
+                    </div>
+
+                        </div><!-- Character fields -->
+                        <aside class="rpgm-character-form-portrait">
+                    <!-- ================================================= -->
+                    <!-- Character Portrait                                -->
+                    <!-- ================================================= -->
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Character Portrait</label>
+                        <div class="rpgm-image-upload-panel rpgm-character-portrait-upload" data-rpgm-image-upload
+                             data-crop-aspect-ratio="0.75"
+                             th:attr="data-config-url=@{/api/images/config},
+                                      data-signature-url=@{/api/images/signature}">
+                            <div class="rpgm-image-preview">
+                                <div class="rpgm-image-placeholder" data-image-placeholder
+                                     th:classappend="${characterForm.imageUrl != null and !#strings.isEmpty(characterForm.imageUrl)} ? ' d-none' : ''">
+                                    <i class="bi bi-image" aria-hidden="true"></i>
+                                    <span>No image selected</span>
+                                </div>
+                                <img data-image-preview alt="Character portrait preview"
+                                     th:classappend="${characterForm.imageUrl == null or #strings.isEmpty(characterForm.imageUrl)} ? ' d-none' : ''">
+                            </div>
+                            <div class="rpgm-character-portrait-actions">
+                                <button type="button" data-image-upload-button
+                                        class="btn rpgm-btn-content-configure">
+                                    <i class="bi bi-upload me-1"></i>Upload Image
+                                </button>
+                                <button type="button" data-image-remove-button
+                                        class="btn rpgm-btn-image-remove"
+                                        th:classappend="${characterForm.imageUrl == null or #strings.isEmpty(characterForm.imageUrl)} ? ' d-none' : ''">
+                                    <i class="bi bi-trash me-1"></i>Remove Image
+                                </button>
+                            </div>
+                            <input type="hidden" th:field="*{imageAssetId}" data-image-asset-id>
+                            <input type="hidden" th:field="*{imagePublicId}" data-image-public-id>
+                            <input type="hidden" th:field="*{imageUrl}" data-image-url>
+                            <input type="hidden" th:field="*{imageRemoved}" data-image-removed>
+                        </div>
+                    </div>
+
+
+                        </aside><!-- Character portrait -->
+                    </div><!-- Character form layout -->
+
+                    <!-- ================================================= -->
+                    <!-- Actions                                           -->
+                    <!-- ================================================= -->
+
+                    <div class="d-flex justify-content-end gap-2">
+
+                        <a th:href="${formMode == 'edit'
+                                ? '/characters/' + characterId
+                                : '/characters'}"
+                           class="btn rpgm-form-cancel">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn rpgm-btn-confirm-clone">
+                            <i class="bi"
+                               th:classappend="${formMode == 'edit' ? ' bi-check-lg' : ' bi-plus-circle'}"
+                               aria-hidden="true"></i>
+                            <span th:text="${formMode == 'edit'
+                                    ? 'Save Changes'
+                                    : 'Create Character'}">
+                                Create Character
+                            </span>
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <dialog id="characterUploadDialog"
+            class="rpgm-clone-dialog rpgm-upload-dialog"
+            aria-labelledby="characterUploadDialogTitle">
+
+        <div class="rpgm-clone-dialog-header">
+            <div>
+                <p class="rpgm-clone-dialog-eyebrow">Character Portrait</p>
+                <h2 id="characterUploadDialogTitle">Upload Character Portrait</h2>
+            </div>
+            <button type="button" id="closeCharacterUploadDialog"
+                    class="rpgm-clone-dialog-close" aria-label="Close Image Uploader">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="rpgm-upload-dialog-body">
+            <!-- Select the image source without leaving the RPGM dialog. -->
+            <div class="rpgm-upload-source-tabs" role="group" aria-label="Image source">
+                <button type="button" id="characterUploadFileTab"
+                        class="rpgm-upload-source-tab active" aria-pressed="true">
+                    <i class="bi bi-pc-display me-1" aria-hidden="true"></i> My Files
+                </button>
+                <button type="button" id="characterUploadUrlTab"
+                        class="rpgm-upload-source-tab" aria-pressed="false">
+                    <i class="bi bi-globe2 me-1" aria-hidden="true"></i> Web Address
+                </button>
+            </div>
+
+            <div id="characterUploadFilePanel">
+                <label for="characterUploadFile" class="rpgm-image-manager-label">
+                    Choose Image (JPG, PNG, or WebP; maximum 10 MB)
+                </label>
+                <input id="characterUploadFile" type="file" class="form-control"
+                       accept="image/jpeg,image/png,image/webp">
+            </div>
+
+            <div id="characterUploadUrlPanel" class="d-none">
+                <label for="characterUploadUrl" class="rpgm-image-manager-label">
+                    Image Web Address (HTTPS)
+                </label>
+                <div class="rpgm-upload-url-row">
+                    <input type="url" id="characterUploadUrl" class="form-control"
+                           placeholder="https://example.com/image.jpg" inputmode="url">
+                    <button type="button" id="characterUploadLoadUrl"
+                            class="btn rpgm-btn-confirm-clone">Load Image</button>
+                </div>
+                <p class="rpgm-upload-url-note">
+                    The image host must permit cross-origin image access for cropping.
+                    If loading fails, save the image locally and select My Files.
+                </p>
+            </div>
+
+            <div class="rpgm-upload-workspace mt-3">
+                <div id="characterUploadEmpty" class="rpgm-upload-empty">
+                    <i class="bi bi-image" aria-hidden="true"></i>
+                    <span>Select an image to preview and crop</span>
+                </div>
+                <img id="characterUploadCropImage" class="d-none"
+                     alt="Image to crop before uploading">
+            </div>
+
+            <div class="rpgm-upload-crop-controls mt-2">
+                <button type="button" id="characterUploadZoomOut"
+                        class="btn btn-outline-secondary" disabled>
+                    <i class="bi bi-zoom-out me-1"></i>Zoom Out
+                </button>
+                <button type="button" id="characterUploadZoomIn"
+                        class="btn btn-outline-secondary" disabled>
+                    <i class="bi bi-zoom-in me-1"></i>Zoom In
+                </button>
+                <button type="button" id="characterUploadReset"
+                        class="btn btn-outline-secondary ms-auto" disabled>
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                </button>
+            </div>
+
+            <p class="rpgm-upload-hint">
+                Drag the image to position it in the 3:4 portrait frame.
+                The original image remains available for future recropping.
+            </p>
+            <div id="characterUploadError" class="alert alert-danger d-none"
+                 role="alert" aria-live="polite"></div>
+
+            <div class="rpgm-clone-dialog-actions">
+                <button type="button" id="cancelCharacterUploadDialog"
+                        class="btn btn-outline-secondary">Cancel</button>
+                <button type="button" id="confirmCharacterUpload"
+                        class="btn rpgm-btn-confirm-clone" disabled>
+                    <i class="bi bi-upload me-1"></i>Upload Image
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <script th:src="@{/js/custom-character-images.js}"></script>
+</main>
+
+</body>
+</html>

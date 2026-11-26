@@ -39,7 +39,13 @@
                         </h1>
 
                         <p class="lead mb-0">
-                            Browse new tabletop RPG campaigns to explore and discover; uncover new settings and adventures, and craft a story your players can make their own..
+                            Browse new tabletop RPG campaigns to explore and discover; uncover new settings and adventures<br>
+
+                            <span sec:authorize="isAnonymous()">
+                                <a class="rpgm-gallery-hero-link" th:href="@{/login}">Sign in</a>
+                                or <a class="rpgm-gallery-hero-link" th:href="@{/register}">Sign up as a Game Master</a>
+                                to create one of your own campaigns that players can explore.
+                            </span>
                         </p>
                     </div>
                     <div sec:authorize="

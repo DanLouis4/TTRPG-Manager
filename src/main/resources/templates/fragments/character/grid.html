@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- Index gallery only. The dashboard's character/list fragment is retained. -->
+    <div th:fragment="characterGrid(characters)">
+        <div th:if="${characters == null or #lists.isEmpty(characters)}"
+             class="rpgm-gallery-empty text-center py-5" role="status">
+            <i class="bi bi-person-badge fs-1 mb-3" aria-hidden="true"></i>
+            <h2 class="h4">No Characters Found</h2>
+            <p class="mb-0">There are no characters available for you to browse yet.</p>
+        </div>
+
+        <div th:if="${characters != null and !#lists.isEmpty(characters)}"
+             class="rpgm-game-systems-grid rpgm-character-grid">
+            <th:block th:each="character : ${characters}">
+                <th:block th:replace="~{fragments/character/card :: characterCard(${character})}"></th:block>
+            </th:block>
+        </div>
+    </div>
+</body>
+</html>

@@ -91,13 +91,15 @@ async function initializeImageUploadPanel(panel) {
         cropper?.destroy();
         cropper = new Cropper(cropImage, {
             aspectRatio: 5 / 2,
-            viewMode: 3,
+            // Allow the complete source image to remain visible while framing
+            // a 5:2 banner. The upload handler still validates crop bounds.
+            viewMode: 0,
             dragMode: "move",
-            autoCropArea: 1,
+            autoCropArea: 0.7,
             movable: true,
             zoomable: true,
-            cropBoxMovable: false,
-            cropBoxResizable: false,
+            cropBoxMovable: true,
+            cropBoxResizable: true,
             rotatable: false,
             scalable: false,
             background: false,

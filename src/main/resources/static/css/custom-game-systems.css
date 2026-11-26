@@ -267,9 +267,9 @@
     border-right: 1px solid rgba(10, 8, 11, 0.25);
     border-radius: 0;
 
-    font-family: var(--rpgm-font-heading);
+    font-family: inherit;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 500;
 
     text-decoration: none;
     text-transform: uppercase;
@@ -1509,6 +1509,15 @@ details[open]>summary .rpgm-config-collapse-icon {
     max-width: none;
     object-fit: cover;
 }
+/* Provide room to frame a 5:2 banner within the original source image. */
+#gameSystemUploadDialog .rpgm-upload-workspace,
+#campaignUploadDialog .rpgm-upload-workspace {
+    aspect-ratio: 16 / 9;
+}
+#gameSystemUploadDialog .rpgm-upload-workspace > img,
+#campaignUploadDialog .rpgm-upload-workspace > img {
+    object-fit: contain;
+}
 .rpgm-upload-workspace .cropper-container { width: 100%; height: 100%; }
 .rpgm-upload-empty {
     width: 100%; height: 100%;
@@ -1563,3 +1572,6 @@ details[open]>summary .rpgm-config-collapse-icon {
 @media(max-width:575.98px) {
     .rpgm-upload-url-row { flex-direction: column; }
 }
+
+/* Keep the action icons proportionate to the smaller card labels. */
+.rpgm-game-system-action .bi { font-size: .95em; }

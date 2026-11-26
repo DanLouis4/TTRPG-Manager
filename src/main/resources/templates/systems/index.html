@@ -42,11 +42,10 @@
                         <p class="lead mb-0">
                             Explore the world of tabletop Role-Playing Game systems, discover new and exciting ways to play,<br>
 
-                            <span style="display: block;">
-                                <a class="rpgm-gallery-hero-link" th:href="@{/systems/create}">
-                                    or craft
-                                </a>
-                                    the rules that bring your own game to life. 
+                            <span sec:authorize="isAnonymous()">
+                                <a class="rpgm-gallery-hero-link" th:href="@{/login}">Sign in</a>
+                                or <a class="rpgm-gallery-hero-link" th:href="@{/register}">Sign up as a Game Designer</a>
+                                to create one of your own Game Systems that define the rules.
                             </span>
                         </p>
                     </div>
@@ -88,7 +87,7 @@
                 to add a Game System.
 
             </div>
-                   
+
             <!-- DELETED SYSTEM Feedback -->
             <div th:if="${deletedSystemName != null}"
                 class="alert alert-warning"

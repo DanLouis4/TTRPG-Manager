@@ -255,7 +255,7 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- Characters: placeholder until module is implemented       -->
+        <!-- Characters: Owner-filtered deleted records                -->
         <!-- ========================================================= -->
 
         <section class="container rpgm-dashboard-section"
@@ -272,9 +272,48 @@
                 </p>
             </div>
 
-            <div class="rpgm-trashbin-empty">
-                <i class="bi bi-person-badge" aria-hidden="true"></i>
-                <p class="mb-0">Character Trash Bin support will be added with the Character module.</p>
+            <div th:if="${deletedCharacters != null and !#lists.isEmpty(deletedCharacters)}"
+                 class="table-responsive rpgm-trashbin-table-wrap">
+                <table class="table table-striped align-middle rpgm-trashbin-table">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Character</th>
+                            <th scope="col">Deleted On</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="character : ${deletedCharacters}">
+                            <td th:text="${character.characterId}">1</td>
+                            <td><strong th:text="${character.characterName}">Character Name</strong></td>
+                            <td th:text="${character.deletedAt != null
+                                ? #temporals.format(character.deletedAt, 'MMM dd, yyyy')
+                                : 'Not recorded'}">Nov 20, 2026</td>
+                            <td><span class="rpgm-trashbin-status">Deleted</span></td>
+                            <td class="text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary"
+                                   th:href="@{/trashbin/characters/{id}(id=${character.characterId})}">Review</a>
+                                <form method="post" class="d-inline"
+                                      th:action="@{/trashbin/characters/{id}/restore(id=${character.characterId})}">
+                                    <button class="btn btn-sm btn-outline-success" type="submit">Restore</button>
+                                </form>
+                                <button class="btn btn-sm btn-outline-danger rpgm-open-purge-dialog"
+                                        type="button" data-record-type="Character"
+                                        th:attr="data-record-name=${character.characterName},
+                                                 data-purge-url=@{/trashbin/characters/{id}/purge(id=${character.characterId})}">
+                                    Purge
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${deletedCharacters == null or #lists.isEmpty(deletedCharacters)}"
+                 class="rpgm-trashbin-empty">
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                <p class="mb-0">No deleted Characters.</p>
             </div>
         </section>
 

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+    <!-- =========================================================
+         Character Gallery Card
+         ========================================================= -->
+
+    <article th:fragment="characterCard(character)"
+             class="rpgm-character-card"
+             th:classappend="${#authentication != null
+                     and character.owner != null
+                     and #authentication.name == character.owner.username}
+                     ? ' rpgm-card-owned'
+                     : ' rpgm-card-non-owned'">
+
+        <!-- Character portrait / image -->
+        <div class="rpgm-character-card-image">
+            <div class="rpgm-character-card-placeholder" aria-hidden="true">
+                <i class="bi bi-person-bounding-box"></i>
+            </div>
+
+            <img th:if="${character.imageUrl != null and !#strings.isEmpty(character.imageUrl)}"
+                 class="rpgm-character-card-portrait"
+                 th:src="${character.imageUrl}"
+                 th:alt="|Portrait of ${character.characterName}|"
+                 loading="lazy"
+                 onerror="this.style.display='none'">
+
+            <!-- Future Favorites control: circular portrait overlay; disabled until wired -->
+            <button type="button"
+                    class="rpgm-character-card-favorite"
+                    disabled
+                    title="Favorites coming soon"
+                    th:aria-label="|Add ${character.characterName} to favorites (coming soon)|">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/>
+                </svg>
+            </button>
+
+            <!-- Character details: portrait gradient overlay -->
+            <div class="rpgm-character-card-body">
+                <h2 class="rpgm-character-card-title"
+                    th:text="${character.characterName}">Character Name</h2>
+
+                <div class="rpgm-character-card-details">
+                    <p class="rpgm-character-card-type"
+                       th:text="${character.characterType != null
+                           ? #strings.replace(character.characterType.name(), '_', ' ')
+                           : 'Unspecified type'}">Character Type</p>
+                    <p class="rpgm-character-card-owner"
+                       th:text="${character.owner != null
+                           ? character.owner.username : 'Unknown owner'}">Character Owner</p>
+
+                    <p class="rpgm-character-card-system">
+                        <a th:if="${character.gameSystem != null}"
+                           th:href="@{/systems/{gameSystemId}(gameSystemId=${character.gameSystem.gameSystemId})}"
+                           th:text="${character.gameSystem.name}"
+                           th:aria-label="|View game system ${character.gameSystem.name}|">Game System</a>
+                        <span th:unless="${character.gameSystem != null}">Unknown system</span>
+                    </p>
+                    <p class="rpgm-character-card-system-owner"
+                       th:text="${character.gameSystem != null and character.gameSystem.owner != null
+                           ? character.gameSystem.owner.username : 'Unknown owner'}">Game System Owner</p>
+                </div>
+
+                <p class="rpgm-character-card-created">
+                    <time th:text="${character.createdAt != null
+                        ? #temporals.format(character.createdAt, 'MMM d, yyyy')
+                        : '—'}">Creation Date</time>
+                </p>
+            </div>
+        </div>
+
+        <!-- Card footer -->
+        <div class="rpgm-character-card-footer">
+
+            <!-- View -->
+            <a class="rpgm-game-system-action rpgm-action-view"
+               th:href="@{/characters/{id}(id=${character.characterId})}"
+               th:aria-label="|View ${character.characterName}|">
+                <i class="bi bi-eye me-1" aria-hidden="true"></i>View
+            </a>
+
+            <!-- Owner actions -->
+            <th:block sec:authorize="isAuthenticated()">
+                <th:block th:if="${character.owner != null
+                        and #authentication.name == character.owner.username}">
+
+                    <!-- Edit -->
+                    <a class="rpgm-game-system-action rpgm-action-edit"
+                       th:href="@{/characters/{id}/edit(id=${character.characterId})}"
+                       th:aria-label="|Edit ${character.characterName}|">
+                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                    </a>
+
+                    <!-- Delete -->
+                    <form class="rpgm-game-system-action-form"
+                          th:action="@{/characters/{id}/delete(id=${character.characterId})}"
+                          method="post"
+                          onsubmit="return confirm('Move this Character to the Trash Bin?');">
+                        <button type="submit"
+                                class="rpgm-game-system-action rpgm-action-delete"
+                                th:aria-label="|Move ${character.characterName} to the Trash Bin|">
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                        </button>
+                    </form>
+                </th:block>
+            </th:block>
+        </div>
+    </article>
+</body>
+</html>

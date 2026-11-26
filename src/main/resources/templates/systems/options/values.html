@@ -187,7 +187,7 @@
                             <!-- Root Option Group Values                          -->
                             <!-- ================================================= -->
 
-                            <th:block th:if="${parentOptionGroup == null}">
+                            <th:block th:if="${parentOptionGroup == null or organizationalParentGroup}">
 
                                 <details class="rpgm-config-option-value"
                                         th:each="value : ${optionValues}"
@@ -651,7 +651,7 @@
                             <!-- Belongs To -->
 
                             <div class="mb-3"
-                                 th:if="${parentOptionGroup != null}">
+                                 th:if="${parentOptionGroup != null and !organizationalParentGroup}">
 
                                 <label for="parentOptionValueId" class="form-label"
                                        th:text="${systemTerm.singularLabel}">
@@ -692,7 +692,7 @@
                             <!-- Root Group Explanation -->
 
                             <div class="mb-3"
-                                 th:if="${parentOptionGroup == null}">
+                                 th:if="${parentOptionGroup == null or organizationalParentGroup}">
 
                                 <div class="form-text">
 
@@ -702,8 +702,8 @@
                                         this group
                                     </strong>
 
-                                    are primary choices and do not belong
-                                    to another Option Group.
+                                    are direct choices within this Option Group.
+                                    Organizational parent groups do not require a parent Option Value.
 
                                 </div>
 

@@ -632,6 +632,8 @@ public class OptionValueController {
                 model.addAttribute("optionGroup", optionGroup);
                 model.addAttribute("optionValues", optionValues);
                 model.addAttribute("parentOptionGroup", parentOptionGroup);
+                model.addAttribute("organizationalParentGroup",
+                        parentOptionGroup != null && parentOptionValuesForDisplay.isEmpty());
                 model.addAttribute("parentOptionValues", parentOptionValues);
                 model.addAttribute("optionValuesByParentValue", optionValuesByParentValue);
                 model.addAttribute("parentOptionValuesForDisplay", parentOptionValuesForDisplay);

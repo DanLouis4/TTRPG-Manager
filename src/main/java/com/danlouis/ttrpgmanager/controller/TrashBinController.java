@@ -14,10 +14,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.danlouis.ttrpgmanager.entity.Campaign;
+import com.danlouis.ttrpgmanager.entity.Character;
 import com.danlouis.ttrpgmanager.entity.CampaignSection;
 import com.danlouis.ttrpgmanager.entity.GameSystem;
 import com.danlouis.ttrpgmanager.service.CampaignSectionService;
 import com.danlouis.ttrpgmanager.service.CampaignService;
+import com.danlouis.ttrpgmanager.service.CharacterService;
 import com.danlouis.ttrpgmanager.service.GameSystemService;
 import com.danlouis.ttrpgmanager.service.TrashBinService;
 
@@ -40,6 +42,7 @@ public class TrashBinController {
     private final CampaignService campaignService;
     private final CampaignSectionService campaignSectionService;
     private final GameSystemService gameSystemService;
+    private final CharacterService characterService;
     private final TrashBinService trashBinService;
 
     /**
@@ -48,14 +51,18 @@ public class TrashBinController {
      * @param campaignService service for Campaign retrieval
      * @param campaignSectionService service for Campaign Section retrieval
      * @param gameSystemService service for Game System retrieval
+     * @param characterService service for deleted Character retrieval
+     * @param trashBinService service for record restoration and purging
      */
     public TrashBinController(CampaignService campaignService,
                               CampaignSectionService campaignSectionService,
                               GameSystemService gameSystemService,
-                              TrashBinService trashBinService   ) {
+                              CharacterService characterService,
+                              TrashBinService trashBinService) {
         this.campaignService = campaignService;
         this.campaignSectionService = campaignSectionService;
         this.gameSystemService = gameSystemService;
+        this.characterService = characterService;
         this.trashBinService = trashBinService;
     }
 
@@ -65,9 +72,9 @@ public class TrashBinController {
      * Displays the authenticated user's Trash Bin.
      *
      * <p>
-     * Retrieves soft-deleted Game Systems and Campaigns
-     * belonging to the authenticated user. Character records
-     * will be included when Character Management is implemented.
+     * Retrieves soft-deleted Game Systems, Campaigns, and Characters
+     * belonging to the authenticated user. Character restore and purge
+     * actions remain unavailable until Character lifecycle operations exist.
      * </p>
      *
      * @param authentication authenticated user
@@ -87,6 +94,10 @@ public class TrashBinController {
 
         model.addAttribute("deletedGameSystems", deletedGameSystems);
         model.addAttribute("deletedCampaigns", deletedCampaigns);
+
+        // Retrieve soft-deleted Characters owned by the signed-in user.
+        List<Character> deletedCharacters = characterService.getDeletedCharacters(username);
+        model.addAttribute("deletedCharacters", deletedCharacters);
 
         return "users/trashbin";
     }
@@ -135,6 +146,14 @@ public class TrashBinController {
                     model.addAttribute("trashReview", true);
 
                     yield "campaigns/profile";
+                }
+
+                case "characters" -> {
+                    Character character = characterService.getDeletedCharacterById(recordId, username);
+                    model.addAttribute("character", character);
+                    model.addAttribute("canManageCharacter", false);
+                    model.addAttribute("trashReview", true);
+                    yield "characters/profile";
                 }
 
                 case "systems" -> {

@@ -1,0 +1,118 @@
+/* =========================================================
+   Character Profile — Split Identity / Portrait Layout
+   Uses shared rpgm-profile-* tab and parchment conventions.
+   ========================================================= */
+.rpgm-character-profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    min-height: 610px;
+    border: 1px solid var(--rpgm-gold);
+    background: var(--rpgm-parchment, #f5e8c8);
+}
+.rpgm-character-profile-info { display: flex; min-width: 0; flex-direction: column; }
+.rpgm-character-profile-intro {
+    padding: clamp(1.3rem, 3vw, 2.2rem);
+    background: linear-gradient(140deg, #fff4d4, #ead6a4);
+    border-bottom: 1px solid rgba(104,65,29,.3);
+}
+.rpgm-character-profile-eyebrow { color: #81552a; font-family: Cinzel,serif; letter-spacing: .11em; font-size: .76rem; text-transform: uppercase; }
+.rpgm-character-profile-intro h1 { color: #3d251a; font-family: Cinzel,serif; font-size: clamp(1.85rem,3vw,2.8rem); line-height:1.15; margin: .4rem 0 1rem; overflow-wrap:anywhere; }
+.rpgm-character-profile-description { color: #4b3427; line-height:1.65; white-space:pre-line; margin:0; }
+.rpgm-character-profile-muted { opacity:.7; font-style:italic; }
+.rpgm-character-profile-summary { flex:1; padding: 1.5rem clamp(1.3rem,3vw,2rem); color:#3e281e; }
+.rpgm-character-profile-summary-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.8rem; padding-bottom:1rem; margin-bottom:1rem; border-bottom: 1px solid rgba(105,70,30,.28); }
+.rpgm-character-profile-summary h2 { margin:0; color:#53321e; font-family:Cinzel,serif; font-size:1.12rem; }
+.rpgm-character-profile-actions { border:1px solid #946c36; border-radius:0; background:transparent; color:#54321d; font-family:Cinzel,serif; font-size:.8rem; }
+.rpgm-character-profile-actions:hover,.rpgm-character-profile-actions:focus { background:#683f23; color:#fff4d8; }
+.rpgm-character-profile-facts { display:grid; gap:0; margin:0; }
+.rpgm-character-profile-facts > div { display:grid; grid-template-columns:minmax(110px, 40%) minmax(0,1fr); column-gap:1rem; padding:.52rem 0; border-bottom:1px solid rgba(99,65,34,.13); }
+.rpgm-character-profile-facts dt { font-family:Cinzel,serif; font-weight:600; font-size:.83rem; color:#694324; }
+.rpgm-character-profile-facts dd { margin:0; overflow-wrap:anywhere; }
+.rpgm-character-profile-facts a { color:#86531f; text-decoration:underline; text-underline-offset:2px; }
+.rpgm-character-profile-notice { margin-top:1rem; color:#8b2929; }
+.rpgm-character-profile-art { position:relative; min-width:0; background:#171821; overflow:hidden; }
+.rpgm-character-profile-portrait { display:block; width:100%; height:100%; min-height:610px; object-fit:cover; object-position:center top; }
+.rpgm-character-profile-placeholder { height:100%; min-height:610px; display:flex; flex-direction:column; gap:.6rem; align-items:center; justify-content:center; color:#e4ca91; }
+.rpgm-character-profile-placeholder i { font-size:3rem; }
+.rpgm-character-profile-image-edit { display:grid; place-items:center; position:absolute; top:1rem; right:1rem; width:38px; height:38px; background:rgba(12,17,26,.82); border:1px solid var(--rpgm-gold); color:var(--rpgm-gold-light,#f1d597); text-decoration:none; }
+.rpgm-character-profile-image-edit:hover { background:rgba(98,51,22,.92); color:#fff; }
+.rpgm-character-profile-tabs { background:#121016; }
+.rpgm-character-profile-content { min-height:260px; padding:clamp(1.2rem,3vw,2rem); color:#3c271b; }
+.rpgm-character-profile-content h2 { font-family:Cinzel,serif; font-size:1.3rem; color:#58351d; margin:0 0 1.4rem; }
+.rpgm-character-profile-content h3 { font-family:Cinzel,serif; font-size:1rem; color:#704522; }
+.rpgm-character-profile-longtext { white-space:pre-line; }
+.rpgm-character-profile-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:170px; padding:2rem; border:1px dashed rgba(141,100,60,.45); background:rgba(255,255,255,.24); text-align:center; color:#765337; }
+.rpgm-character-profile-empty i { font-size:1.8rem; margin-bottom:.5rem; }
+.rpgm-character-profile-empty p { margin:0; }
+@media (max-width: 767.98px) {
+    .rpgm-character-profile-layout { grid-template-columns:1fr; }
+    .rpgm-character-profile-art { grid-row:1; height:440px; }
+    .rpgm-character-profile-portrait,.rpgm-character-profile-placeholder { min-height:440px; }
+    .rpgm-character-profile-facts > div { grid-template-columns:minmax(105px,40%) minmax(0,1fr); }
+    .rpgm-character-profile-tabs .nav-link { padding:.75rem .9rem; }
+}
+
+/* Character owner beneath the name, followed by description. */
+.rpgm-character-profile-intro h1 { margin-bottom: .35rem; }
+.rpgm-character-profile-byline {
+    margin: 0 0 1rem;
+    color: #76502c;
+    font-size: .88rem;
+    line-height: 1.4;
+}
+.rpgm-character-profile-byline span { font-weight: 600; }
+
+/* Separate physical characteristics from record information. */
+.rpgm-character-profile-facts > .rpgm-character-profile-record-start {
+    margin-top: .8rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid rgba(99, 65, 34, .4);
+}
+
+/* No separator directly underneath Weight; keep the section break above Visibility. */
+.rpgm-character-profile-facts > div:has(+ .rpgm-character-profile-record-start) { border-bottom:0; }
+.rpgm-character-profile-record-start { margin-top:.65rem; }
+
+/* Character option selections are grouped by terminology and parent/child pairing. */
+.rpgm-character-profile-option-term { border:1px solid #d5b987; background:rgba(255,250,234,.45); margin:0 0 1rem; }
+.rpgm-character-profile-option-term > h3 { background:rgba(130,84,38,.10); margin:0; padding:.8rem 1rem; border-bottom:1px solid #d5b987; }
+.rpgm-character-profile-option-pairs { padding:.8rem 1rem; display:grid; gap:.75rem; }
+.rpgm-character-profile-option-pair { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.5rem 0; border-bottom:1px solid rgba(101,62,28,.13); }
+.rpgm-character-profile-option-pair:last-child { border-bottom:0; }
+.rpgm-character-profile-option-part { display:flex; flex-direction:column; min-width:130px; }
+.rpgm-character-profile-option-part small { color:#90683d; text-transform:uppercase; font-size:.7rem; letter-spacing:.07em; }
+.rpgm-character-profile-option-part strong { color:#49301f; font-weight:600; }
+.rpgm-character-profile-option-arrow { color:#9b6834; }
+
+/* Character Option hierarchy */
+.rpgm-character-profile-option-term { border:1px solid #d5b987; background:rgba(255,250,234,.45); margin:0 0 1rem; }
+.rpgm-character-profile-option-term > h3 { background:rgba(130,84,38,.10); margin:0; padding:.8rem 1rem; border-bottom:1px solid #d5b987; }
+.rpgm-character-profile-option-pairs { padding:.8rem 1rem; display:grid; gap:.75rem; }
+.rpgm-character-profile-option-pair { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.5rem 0; border-bottom:1px solid rgba(101,62,28,.13); }
+.rpgm-character-profile-option-pair:last-child { border-bottom:0; }
+.rpgm-character-profile-option-part { display:flex; flex-direction:column; min-width:130px; }
+.rpgm-character-profile-option-part small { color:#90683d; text-transform:uppercase; font-size:.7rem; letter-spacing:.07em; }
+.rpgm-character-profile-option-part strong { color:#49301f; font-weight:600; }
+.rpgm-character-profile-option-arrow { color:#9b6834; }
+
+/* v6.4: Saved statistics follow System Term and Stat Definition display order. */
+.rpgm-character-profile-stat-term { background:rgba(255,250,234,.44); border:1px solid #d5b987; margin-bottom:1rem; }
+.rpgm-character-profile-stat-term > h3 { color:#573820; background:rgba(130,84,38,.10); border-bottom:1px solid #d5b987; padding:.8rem 1rem; margin:0; font-size:1.15rem; font-variant:small-caps; }
+.rpgm-character-profile-stat-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; padding:1rem; align-items:stretch; }
+.rpgm-character-profile-stat-card { min-width:0; padding:.8rem; border:1px solid #d4bb91; border-left:3px solid #a76d35; background:rgba(255,250,232,.68); }
+.rpgm-character-profile-stat-card-title { display:flex; align-items:center; justify-content:space-between; gap:.4rem; color:#4f321e; font-variant:small-caps; }
+.rpgm-character-profile-stat-card-title small { color:#785332; border:1px solid #cab087; padding:.1rem .3rem; font-size:.74rem; }
+.rpgm-character-profile-stat-value { display:block; color:#442617; font-size:1.35rem; margin-top:.35rem; overflow-wrap:anywhere; }
+.rpgm-character-profile-stat-children { display:grid; gap:.45rem; border-top:1px solid #d8bd90; margin-top:.75rem; padding-top:.7rem; }
+.rpgm-character-profile-stat-children .rpgm-character-profile-stat-card { padding:.55rem .7rem; background:rgba(255,252,245,.72); }
+.rpgm-character-profile-stat-children .rpgm-character-profile-stat-value { font-size:1.05rem; }
+@media(max-width:850px) { .rpgm-character-profile-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:580px) { .rpgm-character-profile-stat-grid { grid-template-columns:minmax(0,1fr); } }
+/* Small Terminology categories share space instead of consuming an entire row. */
+.rpgm-character-profile-stats-rendered { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; align-items:stretch; }
+.rpgm-character-profile-stats-rendered > .rpgm-character-profile-stat-term { grid-column:1/-1; min-width:0; margin-bottom:0; }
+.rpgm-character-profile-stats-rendered > .rpgm-character-profile-stat-term-compact { grid-column:span 1; }
+.rpgm-character-profile-stat-term-compact .rpgm-character-profile-stat-grid { grid-template-columns:minmax(0,1fr); padding:.65rem; }
+.rpgm-character-profile-stat-term-compact > h3 { font-size:1rem; }
+@media(max-width:850px) { .rpgm-character-profile-stats-rendered { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:580px) { .rpgm-character-profile-stats-rendered { grid-template-columns:minmax(0,1fr); } }

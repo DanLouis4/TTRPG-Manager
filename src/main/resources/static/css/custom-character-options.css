@@ -1,0 +1,137 @@
+/* =========================================================
+   Character Option Configuration - Terminology Tabs and Selections
+   ========================================================= */
+.rpgm-character-config { background: linear-gradient(155deg,#101723,#202d3a); color:#f1dfb9; }
+.rpgm-character-config .container { max-width:1120px; }
+.rpgm-character-config-back { color:#e7bf72; text-decoration:none; }
+.rpgm-character-config-heading { margin:1rem 0 1.5rem; }
+.rpgm-character-config-eyebrow { color:#d3a25b; text-transform:uppercase; letter-spacing:.1em; margin-bottom:.25rem; }
+.rpgm-character-config-heading h1 { color:#efd39a; font-variant:small-caps; }
+.rpgm-character-config-rule-note { background:#f5e7bf; color:#51341f; border:1px solid #bd9253; padding:1rem 1.25rem; margin-bottom:1.5rem; }
+.rpgm-character-config-rule-note p { margin:.5rem 0 0; }
+.rpgm-character-config-rule-note a { color:#7c4c23; font-weight:600; }
+.rpgm-character-config-form { background:#f4e6bf; color:#4d2e1f; border:1px solid #be924e; padding:1.5rem; }
+.rpgm-character-config-tabs { display:flex; flex-wrap:wrap; gap:.25rem; border-bottom:1px solid #b88d4c; margin-bottom:1.25rem; }
+.rpgm-character-config-tab { border:1px solid transparent; border-bottom:0; color:#6b431c; background:transparent; padding:.65rem 1rem; font:inherit; font-variant:small-caps; }
+.rpgm-character-config-tab:hover,.rpgm-character-config-tab:focus-visible { background:#e5d3a9; }
+.rpgm-character-config-tab.active { color:#422411; background:#fff5d7; border-color:#b88d4c; font-weight:600; }
+.rpgm-character-config-term[hidden] { display:none!important; }
+.rpgm-character-config-term h2 { font-variant:small-caps; font-size:1.6rem; }
+.rpgm-character-config-term-description { margin-bottom:1.25rem; }
+.rpgm-character-config-group { padding:1rem 0; border-top:1px solid #d4ba89; }
+.rpgm-character-config-group:first-child { border-top:0; }
+.rpgm-character-config-group h3 { font-size:1.17rem; font-variant:small-caps; }
+.rpgm-character-config-group-description { color:#765d42; font-size:.9rem; }
+.rpgm-character-config-selection-row { display:grid; grid-template-columns:minmax(220px, 35%) minmax(0,1fr); gap:1rem; align-items:start; margin:.8rem 0; }
+.rpgm-character-config-select { width:100%; min-height:40px; padding:.5rem .65rem; border:1px solid #b99a67; border-radius:0; background:#fffaf0; color:#432c1a; }
+.rpgm-character-config-select:focus { outline:2px solid #b38a4f; outline-offset:1px; }
+.rpgm-character-config-description { background:rgba(255,255,255,.45); border:1px solid #d9c49c; padding:.8rem; min-height:4.5rem; white-space:pre-wrap; color:#664a32; }
+.rpgm-character-config-multi { background:#fffaf0; border:1px solid #b99a67; padding:.65rem; max-height:230px; overflow:auto; }
+.rpgm-character-config-multi label { display:block; margin:.25rem 0; cursor:pointer; }
+.rpgm-character-config-multi input { margin-right:.45rem; accent-color:#754522; }
+.rpgm-character-config-group[hidden] { display:none!important; }
+.rpgm-character-config-empty { color:#815e3e; padding:1rem; text-align:center; }
+.rpgm-character-config-actions { display:flex; justify-content:flex-end; gap:.7rem; margin-top:1.5rem; }
+.rpgm-character-config-cancel { border:1px solid #a78456; color:#674527; border-radius:0; }
+.rpgm-character-config-save { background:#63351d; color:#fff4da; border:1px solid #63351d; border-radius:0; }
+.rpgm-character-config-save:hover { background:#442313; color:#fff; }
+@media (max-width:700px) { .rpgm-character-config-selection-row { grid-template-columns:1fr; } .rpgm-character-config-form { padding:.9rem; } }
+
+
+/* =========================================================
+   Character Options — Paired parent/child selectors
+   ========================================================= */
+.rpgm-character-config-term h2,
+.rpgm-character-config-group h3 {
+    color: #55331d;
+    opacity: 1;
+}
+.rpgm-character-config-term h2 {
+    font-family: Cinzel, Georgia, serif;
+    font-size: 1.48rem;
+    padding-bottom: .55rem;
+    border-bottom: 1px solid #caa66b;
+    margin-bottom: 1rem;
+}
+.rpgm-character-config-term-description { color:#65462d; line-height:1.65; }
+.rpgm-character-config-paired-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin:1rem 0; align-items:start; }
+.rpgm-character-config-group {
+    background:rgba(255,250,235,.53);
+    border:1px solid #d2b585;
+    border-left:3px solid #a76d35;
+    padding:1rem 1.1rem;
+    min-width:0;
+}
+.rpgm-character-config-group:first-child { border-top:1px solid #d2b585; }
+.rpgm-character-config-group h3 { font-family:Cinzel,Georgia,serif; font-size:1.05rem; letter-spacing:.025em; margin:0 0 .6rem; }
+.rpgm-character-config-group-description { line-height:1.55; margin-bottom:1rem; }
+.rpgm-character-config-selection-row { display:block; margin:.5rem 0 0; }
+.rpgm-character-config-selection-row > div:first-child { width:100%; }
+.rpgm-character-config-selection-row label { display:block; margin-bottom:.4rem; font-variant:small-caps; color:#603b23; }
+.rpgm-character-config-description { margin-top:.65rem; padding:1rem; background:#fff8e7; border:1px solid #dec9a4; min-height:6rem; line-height:1.55; }
+.rpgm-character-config-select { min-height:42px; }
+.rpgm-character-config-controls > .rpgm-character-config-group { margin:1rem 0; }
+.rpgm-character-config-paired-groups > .rpgm-character-config-group { margin:0; }
+@media (max-width:767.98px) {
+    .rpgm-character-config-paired-groups { grid-template-columns:1fr; }
+}
+
+
+/* =========================================================
+   Character Options — Equal paired panels and aligned selectors
+   ========================================================= */
+.rpgm-character-config-paired-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+}
+.rpgm-character-config-paired-groups > .rpgm-character-config-group {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    padding-left: 1.1rem !important; /* override depth-based inline indentation */
+}
+.rpgm-character-config-paired-groups > .rpgm-character-config-group h3 {
+    min-height: 1.8rem;
+    margin-bottom: .65rem;
+}
+.rpgm-character-config-paired-groups > .rpgm-character-config-group .rpgm-character-config-selection-row {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    margin: 0;
+}
+.rpgm-character-config-paired-groups > .rpgm-character-config-group .rpgm-character-config-selection-row > div:first-child {
+    flex: 0 0 auto;
+}
+.rpgm-character-config-paired-groups > .rpgm-character-config-group .rpgm-character-config-description {
+    flex: 1 1 auto;
+    min-height: 6rem;
+    margin-top: .65rem;
+}
+.rpgm-character-config-paired-groups > .rpgm-character-config-group .rpgm-character-config-group-description {
+    margin: .8rem 0 0;
+}
+@media (max-width: 767.98px) {
+    .rpgm-character-config-paired-groups { grid-template-columns: 1fr; }
+}
+
+/* v6.4 repeatable selections: each chosen parent owns its child control(s). */
+.rpgm-character-config-repeat-section { margin: 1rem 0 1.3rem; }
+.rpgm-character-config-repeat-heading { font-family: Cinzel, Georgia, serif; font-size: 1.1rem; color:#56351f; margin-bottom:.7rem; }
+.rpgm-character-config-repeat-rows { display:grid; gap:.85rem; }
+.rpgm-character-config-repeat-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; align-items:stretch; }
+.rpgm-character-config-repeat-card { min-width:0; padding:1rem; border:1px solid #d2b585; border-left:3px solid #a76d35; background:rgba(255,250,235,.55); display:flex; flex-direction:column; }
+.rpgm-character-config-repeat-card > label { display:block; color:#603b23; font-variant:small-caps; margin-bottom:.5rem; }
+.rpgm-character-config-repeat-card .rpgm-character-config-description { flex:1; min-height:5.2rem; }
+.rpgm-character-config-repeat-children { display:grid; gap:.8rem; align-content:start; min-width:0; }
+.rpgm-character-config-repeat-children > .rpgm-character-config-repeat-section { margin:0; height:100%; }
+.rpgm-character-config-repeat-children .rpgm-character-config-repeat-card { height:100%; }
+.rpgm-character-config-compact-description { max-height:8.5rem; overflow:auto; white-space:pre-wrap; }
+.rpgm-character-config-repeat-actions { text-align:right; margin-top:.6rem; }
+.rpgm-character-config-add,.rpgm-character-config-remove { background:transparent; border:1px solid #a47642; color:#70451e; padding:.35rem .65rem; font-variant:small-caps; }
+.rpgm-character-config-add { margin-top:.65rem; }
+.rpgm-character-config-add:hover,.rpgm-character-config-remove:hover { background:#ead6ae; }
+.rpgm-character-config-add[hidden],.rpgm-character-config-remove[hidden] { display:none!important; }
+.rpgm-character-config-repeat-children .rpgm-character-config-repeat-pair { grid-template-columns:minmax(0,1fr); }
+@media (max-width:767.98px) { .rpgm-character-config-repeat-pair { grid-template-columns:minmax(0,1fr); } }

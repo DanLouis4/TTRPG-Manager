@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/defaultTemplate}">
+<head>
+    <title th:text="'Configure ' + ${character.characterName} + ' Statistics | RPGM Workbench'">Configure Stats</title>
+    <th:block layout:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/custom-character-options.css}">
+        <link rel="stylesheet" th:href="@{/css/custom-character-stats.css}">
+    </th:block>
+</head>
+<body>
+<main layout:fragment="content" class="rpgm-character-config flex-grow-1">
+    <div class="container py-4">
+        <a class="rpgm-character-config-back" th:href="@{/characters/{id}(id=${character.characterId})}">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Character Profile
+        </a>
+        <header class="rpgm-character-config-heading">
+            <p class="rpgm-character-config-eyebrow">Character Configuration</p>
+            <h1 th:text="'Configure ' + ${character.characterName}">Configure Character</h1>
+            <p th:text="${character.gameSystem.name} + ' · Statistics'">Game System · Statistics</p>
+        </header>
+
+        <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+        <div class="rpgm-character-config-rule-note">
+            <strong><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Game System Rules</strong>
+            <p>RPGM Workbench does not automatically enforce character creation rules.
+                Please consult the rules for
+                <a th:href="@{/systems/{id}(id=${character.gameSystem.gameSystemId})}"
+                   th:text="${character.gameSystem.name}">Game System</a>
+                to ensure your selections and assigned statistics are legal within the Game System.</p>
+        </div>
+
+        <form th:action="@{/characters/{id}/configure/stats(id=${character.characterId})}" method="post"
+              class="rpgm-character-config-form rpgm-character-stats-form">
+            <div th:if="${#lists.isEmpty(statSections)}" class="rpgm-character-config-empty">
+                <h2>No Character Statistics Configured</h2>
+                <p>This Game System does not currently provide Character Statistic definitions.</p>
+            </div>
+            <div th:each="section : ${statSections}" class="rpgm-character-stats-section">
+                <h2 th:text="${section.term.singularLabel}">Attribute</h2>
+                <p th:if="${!#strings.isEmpty(section.term.description)}"
+                   class="rpgm-character-stats-term-description" th:text="${section.term.description}"></p>
+                <div th:if="${#lists.isEmpty(section.definitions)}" class="rpgm-character-config-empty">
+                    No active statistics have been configured for this category.
+                </div>
+                <!-- All top-level Stats share one ordered grid, including parents with children. -->
+                <div class="rpgm-character-stats-root-grid">
+                    <div th:each="node : ${section.roots}" class="rpgm-character-stat-root-grid-item">
+                        <div th:replace="~{characters/fragments/stat-node :: statNode(${node})}"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="rpgm-character-config-actions">
+                <a class="btn btn-outline-secondary" th:href="@{/characters/{id}(id=${character.characterId})}">Cancel</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Save Statistics</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

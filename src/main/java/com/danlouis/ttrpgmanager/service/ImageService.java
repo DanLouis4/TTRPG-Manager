@@ -10,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import com.danlouis.ttrpgmanager.entity.Campaign;
+import com.danlouis.ttrpgmanager.entity.Character;
+import com.danlouis.ttrpgmanager.repository.CharacterRepository;
 import com.danlouis.ttrpgmanager.entity.GameSystem;
 import com.danlouis.ttrpgmanager.entity.Image;
 import com.danlouis.ttrpgmanager.entity.User;
@@ -37,6 +39,8 @@ public class ImageService {
 
     private final ImageRepository imageRepository;
     private final CampaignRepository campaignRepository;
+    private final CharacterService characterService;
+    private final CharacterRepository characterRepository;
     private final UserRepository userRepository;
     private final GameSystemService gameSystemService;
     private final Cloudinary cloudinary;
@@ -53,12 +57,15 @@ public class ImageService {
     public ImageService(
             ImageRepository imageRepository,
             CampaignRepository campaignRepository,
+            CharacterService characterService, CharacterRepository characterRepository,
             UserRepository userRepository,
             GameSystemService gameSystemService,
             Cloudinary cloudinary) {
 
         this.imageRepository = imageRepository;
         this.campaignRepository = campaignRepository;
+        this.characterService = characterService;
+        this.characterRepository = characterRepository;
         this.userRepository = userRepository;
         this.gameSystemService = gameSystemService;
         this.cloudinary = cloudinary;
@@ -395,6 +402,89 @@ public class ImageService {
             throw new SecurityException("You cannot manage this Campaign image.");
         }
         return campaign;
+    }
+
+
+    // -------------------- Character Portrait Management -------------------- //
+
+    /** Retrieves the Cloudinary metadata for a Character portrait. */
+    @Transactional(readOnly = true)
+    public Optional<Image> getImageForCharacter(Long characterId) {
+        return imageRepository.findByCharacterId(characterId);
+    }
+
+    /** Saves an uploaded portrait after verifying Character ownership. */
+    @Transactional
+    public Image saveCharacterImage(Long characterId, String username,
+            String cloudinaryAssetId, String cloudinaryPublicId, String imageUrl) {
+        Character character = characterService.getManageableCharacterById(characterId, username);
+        User uploadedBy = getUserByUsername(username);
+        String assetId = normalizeRequiredValue(cloudinaryAssetId, "Cloudinary asset ID");
+        String publicId = normalizeRequiredValue(cloudinaryPublicId, "Cloudinary public ID");
+        String url = normalizeRequiredValue(imageUrl, "Image URL");
+        Image image = imageRepository.findByCharacterId(characterId)
+                .orElseGet(() -> new Image(null, null, characterId,
+                        assetId, publicId, url, uploadedBy));
+        image.setGameSystem(null);
+        image.setCampaignId(null);
+        image.setCharacterId(characterId);
+        image.setCloudinaryAssetId(assetId);
+        image.setCloudinaryPublicId(publicId);
+        image.setImageUrl(url);
+        image.setUploadedBy(uploadedBy);
+        image.setCleanupPending(false);
+        character.setImageUrl(url);
+        characterRepository.save(character);
+        return imageRepository.save(image);
+    }
+
+    /** Removes a Character portrait after checking record ownership. */
+    @Transactional
+    public void deleteCharacterImage(Long characterId, String username) {
+        Character character = characterService.getManageableCharacterById(characterId, username);
+        Image image = imageRepository.findByCharacterId(characterId).orElse(null);
+        if (image != null) {
+            try {
+                cloudinary.uploader().destroy(image.getCloudinaryPublicId(),
+                        ObjectUtils.asMap("invalidate", true));
+            } catch (IOException exception) {
+                throw new IllegalStateException("Unable to remove Character portrait.", exception);
+            }
+            imageRepository.delete(image);
+        }
+        character.setImageUrl(null);
+        characterRepository.save(character);
+    }
+
+    /** Applies a portrait crop constrained to a 3:4 aspect ratio. */
+    public void updateCharacterImageCrop(Long characterId, String username,
+            int x, int y, int width, int height) {
+        characterService.getManageableCharacterById(characterId, username);
+        Image image = imageRepository.findByCharacterId(characterId)
+                .orElseThrow(() -> new IllegalArgumentException("Character portrait unavailable."));
+        if (x < 0 || y < 0 || width <= 0 || height <= 0
+                || Math.abs((double) width / height - 0.75) > 0.03) {
+            throw new IllegalArgumentException("Invalid portrait crop coordinates.");
+        }
+        try {
+            Map<?, ?> resource = cloudinary.api().resource(image.getCloudinaryPublicId(),
+                    ObjectUtils.asMap("resource_type", "image", "type", "upload"));
+            Object rawWidth = resource.get("width");
+            Object rawHeight = resource.get("height");
+            if (!(rawWidth instanceof Number) || !(rawHeight instanceof Number)
+                    || (long) x + width > ((Number) rawWidth).longValue()
+                    || (long) y + height > ((Number) rawHeight).longValue()) {
+                throw new IllegalArgumentException("Crop exceeds portrait bounds.");
+            }
+            cloudinary.uploader().explicit(image.getCloudinaryPublicId(),
+                    ObjectUtils.asMap("type", "upload", "resource_type", "image",
+                            "custom_coordinates", x + "," + y + "," + width + "," + height,
+                            "invalidate", true));
+        } catch (IllegalArgumentException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new IllegalStateException("Unable to save Character portrait crop.", exception);
+        }
     }
 
     // -------------------- Campaign Image Management -------------------- //

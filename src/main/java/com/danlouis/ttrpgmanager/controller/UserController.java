@@ -1,6 +1,5 @@
 package com.danlouis.ttrpgmanager.controller;
 
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -18,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.danlouis.ttrpgmanager.entity.Campaign;
 import com.danlouis.ttrpgmanager.form.RegistrationForm;
 import com.danlouis.ttrpgmanager.service.CampaignService;
+import com.danlouis.ttrpgmanager.service.CharacterService;
 import com.danlouis.ttrpgmanager.service.GameSystemService;
 import com.danlouis.ttrpgmanager.service.UserService;
 
@@ -39,6 +39,7 @@ public class UserController {
     private final UserService userService;
     private final GameSystemService gameSystemService;
     private final CampaignService campaignService;
+    private final CharacterService characterService;
 
     /**
      * Creates a UserController with the required user service.
@@ -46,11 +47,13 @@ public class UserController {
      * @param userService service used to perform user account operations
      * @param gameSystemService service used to perform game system operations
      * @param campaignService service used to perform campaign operations
+     * @param characterService service used to retrieve Characters for the dashboard
      */
-    public UserController(UserService userService, GameSystemService gameSystemService, CampaignService campaignService) {
+    public UserController(UserService userService, GameSystemService gameSystemService, CampaignService campaignService, CharacterService characterService) {
         this.userService = userService;
         this.gameSystemService = gameSystemService;
         this.campaignService = campaignService;
+        this.characterService = characterService;
     }
 
     /**
@@ -238,9 +241,11 @@ public class UserController {
                     new java.util.ArrayList<>(dashboardCampaigns.values()));
 
 
+        // -------------------- Characters -------------------- //
+        // Display only active Characters owned by the authenticated user.
         model.addAttribute(
                 "characters",
-                Collections.emptyList());
+                characterService.getOwnedCharacters(authentication.getName()));
 
         return "users/dashboard";
     }

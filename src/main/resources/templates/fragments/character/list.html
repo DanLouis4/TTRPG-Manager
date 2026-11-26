@@ -17,6 +17,7 @@
 
                 <tr>
                     <th scope="col">ID</th>
+                    <th scope="col">Portrait</th>
                     <th scope="col">Name</th>
                     <th scope="col">Game System</th>
                     <th scope="col">Owner</th>
@@ -36,16 +37,17 @@
                 <!-- ================================================= -->
 
                 <th:block th:if="${characters != null
-                                  and !#lists.isEmpty(characters)}">
+                                and !#lists.isEmpty(characters)}">
 
-                    <tr th:each="character : ${characters}"
-                        th:replace="
-                            ~{fragments/character/record
+                    <th:block th:each="character : ${characters}">
+
+                        <tr th:replace="~{fragments/character/record
                             :: characterRecord(${character})}">
-                    </tr>
+                        </tr>
+
+                    </th:block>
 
                 </th:block>
-
 
                 <!-- ================================================= -->
                 <!-- Empty State                                       -->
@@ -54,7 +56,7 @@
                 <tr th:if="${characters == null
                             or #lists.isEmpty(characters)}">
 
-                    <td colspan="9"
+                    <td colspan="10"
                         class="text-center text-muted py-4">
 
                         <i class="bi bi-person-badge fs-3"></i>

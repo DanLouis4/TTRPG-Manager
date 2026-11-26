@@ -400,6 +400,16 @@ public class OptionValueService {
                         return null;
                 }
 
+                if (getOptionValuesForGroup(parentOptionGroup).isEmpty()) {
+                        // A parent group without values is organizational only.
+                        // Its child groups can store direct, unparented values.
+                        if (parentOptionValueId != null) {
+                                throw new IllegalArgumentException(
+                                        "This organizational Option Group has no selectable parent values.");
+                        }
+                        return null;
+                }
+
                 if (parentOptionValueId == null) {
                         throw new IllegalArgumentException(
                                 "A parent value is required for values in a child Option Group.");

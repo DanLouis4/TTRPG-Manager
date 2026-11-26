@@ -252,14 +252,13 @@
                             Create Campaign
                         </a>
 
-                        <button type="button"
-                                class="btn rpgm-btn-clone"
-                                disabled
-                                title="Character Management is coming soon"
-                                aria-label="Create Character (Coming Soon)">
-                            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
-                            Create Character (Coming Soon)
-                        </button>
+                        <a sec:authorize="isAuthenticated()"
+                        th:href="@{/characters/create(gameSystemId=${gameSystem.gameSystemId})}"
+                        class="btn rpgm-btn-clone"
+                        title="Create Character using this Game System">
+                            <i class="bi bi-person-plus me-1"></i>
+                            Create Character
+                        </a>
 
                     </div>
 

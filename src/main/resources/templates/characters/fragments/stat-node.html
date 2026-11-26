@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Recursive fragment: every configured Stat appears once, including deeper hierarchies. -->
+<th:block th:fragment="statNode(node)">
+    <section class="rpgm-character-stat-node" th:classappend="${#lists.isEmpty(node.children)} ? ' rpgm-character-stat-leaf' : ' rpgm-character-stat-parent-node'">
+        <div class="rpgm-character-stat-heading">
+            <label th:for="'character-stat-' + ${node.definition.statDefinitionId}">
+                <span th:text="${node.definition.statName}">Strength</span>
+                <span th:if="${!#strings.isEmpty(node.definition.abbreviation)}"
+                      class="rpgm-character-stat-abbreviation"
+                      th:text="'(' + ${node.definition.abbreviation} + ')'">(STR)</span>
+            </label>
+            <input type="text" class="form-control" maxlength="50"
+                   th:id="'character-stat-' + ${node.definition.statDefinitionId}"
+                   th:name="'stat_' + ${node.definition.statDefinitionId}"
+                   th:value="${statValues[node.definition.statDefinitionId]}"
+                   placeholder="Value" autocomplete="off">
+        </div>
+        <p th:if="${!#strings.isEmpty(node.definition.description)}"
+           class="rpgm-character-stat-description" th:text="${node.definition.description}"></p>
+        <details th:if="${!#lists.isEmpty(node.children)}" class="rpgm-character-stat-children" open>
+            <summary>Related statistics <span th:text="'(' + ${#lists.size(node.children)} + ')'">(3)</span></summary>
+            <!-- Choose a compact column count from this parent's direct child count.
+                 This is presentation only; selection, IDs and persistence are unchanged. -->
+            <div class="rpgm-character-stat-child-grid"
+                 th:attr="data-columns=${#lists.size(node.children) <= 4 ? #lists.size(node.children) : (#lists.size(node.children) == 5 or #lists.size(node.children) % 3 == 0 ? 3 : 4)}">
+                <div th:each="child : ${node.children}" class="rpgm-character-stat-child">
+                    <div th:replace="~{characters/fragments/stat-node :: statNode(${child})}"></div>
+                </div>
+            </div>
+        </details>
+    </section>
+</th:block>
+</body>
+</html>

@@ -32,6 +32,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Service
 public class TrashBinService {
 
+    private final CharacterService characterService;
     private final CampaignService campaignService;
     private final GameSystemService gameSystemService;
     private final ImageService imageService;
@@ -41,11 +42,14 @@ public class TrashBinService {
     /**
      * Constructs the TrashBinService.
      *
+     * @param characterService service for Character lifecycle operations
      * @param campaignService service for Campaign lifecycle operations
      * @param gameSystemService service for Game System lifecycle operations
      * @param imageService service for Image lifecycle operations
      */
-    public TrashBinService(CampaignService campaignService, GameSystemService gameSystemService, ImageService imageService) {
+    public TrashBinService(CampaignService campaignService, GameSystemService gameSystemService,
+            CharacterService characterService, ImageService imageService) {
+        this.characterService = characterService;
 
         this.campaignService = campaignService;
         this.gameSystemService = gameSystemService;
@@ -78,6 +82,7 @@ public class TrashBinService {
         return switch (recordType) {
 
             case "campaigns" -> campaignService.restoreCampaign(recordId, username);
+            case "characters" -> characterService.restoreCharacter(recordId, username);
             case "systems" -> gameSystemService.restoreGameSystem(recordId, username);
 
             default ->
@@ -113,6 +118,10 @@ public class TrashBinService {
 
             case "campaigns" ->
                 campaignService.purgeCampaign(
+                        recordId, username, confirmationPhrase);
+
+            case "characters" ->
+                characterService.purgeCharacter(
                         recordId, username, confirmationPhrase);
 
             case "systems" -> {

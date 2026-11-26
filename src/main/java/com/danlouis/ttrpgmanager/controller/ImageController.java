@@ -211,4 +211,32 @@ public class ImageController {
                     .body(Map.of("error", "Unable to save image crop."));
         }
     }
+    /** Saves a Character portrait's custom 3:4 crop after ownership checks. */
+    @PostMapping("/characters/{characterId}/crop")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> saveCharacterImageCrop(
+            @PathVariable Long characterId, @RequestBody CropRequest request,
+            Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Authentication required."));
+        }
+        if (request == null || request.x() == null || request.y() == null
+                || request.width() == null || request.height() == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Crop coordinates required."));
+        }
+        try {
+            imageService.updateCharacterImageCrop(characterId, authentication.getName(),
+                    request.x(), request.y(), request.width(), request.height());
+            return ResponseEntity.ok(Map.of("message", "Portrait crop saved."));
+        } catch (SecurityException exception) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied."));
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
+        } catch (IllegalStateException exception) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("error", "Unable to save portrait crop."));
+        }
+    }
+
 }
